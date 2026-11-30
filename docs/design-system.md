@@ -129,6 +129,10 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   rounded corners and `--sh-lift`. A two-line message, then two stacked columns: Around the house (pages)
   on the left, Elsewhere (Instagram, LinkedIn, Email) on the right.
 - **Numbers**: only percentages and multiples; no absolute client figures anywhere.
+- **Pink on hover**: words in headings turn pink as a whole word (`.accent`); numbers
+  and stats turn pink only under the cursor (the lens). The lens is applied in one
+  place, the `LENS` selector in site.js: result cards, case study stats, work slide
+  stats, stat tiles and chart values.
 - **Charts** (`.ch`, case studies): hand-built, no library. Ink bars on cream tracks,
   pink for the one value that matters, cream-2 for the rest. Values in Gloock, labels
   in Small, title in Strong, source in Caption. Forms: bars (`.ch-bars`), stacked

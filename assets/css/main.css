@@ -325,7 +325,8 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 
 /* Pink lens over key numbers */
 .lens { position: relative; display: inline-block; }
-.lens .lens-copy { position: absolute; inset: 0; display: block; margin: 0; max-width: none; font-size: inherit; color: var(--pink); clip-path: circle(0 at -100px -100px); pointer-events: none; }
+.lens-on { position: relative; }
+.lens-on > .lens-copy { position: absolute; inset: 0; display: block; margin: 0; padding: 0; max-width: none; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; white-space: inherit; color: var(--pink); clip-path: circle(0 at -100px -100px); pointer-events: none; }
 
 /* ---------------------------------------------------------------- Loader (home, once a visit) */
 .loader { position: fixed; inset: 0; z-index: 900; color: var(--on-dark); cursor: none; }

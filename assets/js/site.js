@@ -330,17 +330,21 @@
       var l = e.target.closest('a, button, [role="button"]');
       if (l && l.classList.contains('loader-go')) l = null;   // the loader's full-screen button keeps the ring small
       c.classList.toggle('is-work', kind === 'work');
-      c.classList.toggle('is-lens', !!e.target.closest('.lens'));
+      c.classList.toggle('is-lens', !!e.target.closest('.lens-on'));
       if (kind === 'work') label.textContent = t.getAttribute('data-cursor-text') || 'View case study';
       c.classList.toggle('is-link', !kind && !!l);
       if (l && !l.contains(e.relatedTarget)) Sound.tick(false);
     });
     document.addEventListener('pointerleave', function () { x = y = -200; });
 
-    // pink lens: wrap each .lens number with a pink copy, clipped to the cursor
+    // pink lens: wrap each number with a pink copy, clipped to the cursor.
+    // The rule across the site: a word in a heading turns pink whole (.accent);
+    // a number or stat turns pink only where the cursor is (this lens).
+    var LENS = '.lens, .p-results b, .work-stats dt, .p-mini b, .ch-bars b, .ch-cols b';
     function lensScan() {   // also called after a section rebuilds its cards
       lenses = [];
-      document.querySelectorAll('.lens').forEach(function (el) {
+      document.querySelectorAll(LENS).forEach(function (el) {
+        el.classList.add('lens-on');
         var copy = el.querySelector('.lens-copy');
         if (!copy) { copy = document.createElement('span'); copy.className = 'lens-copy'; copy.setAttribute('aria-hidden', 'true'); copy.textContent = el.textContent; el.appendChild(copy); }
         lenses.push({ el: el, copy: copy, on: false });
