@@ -546,7 +546,12 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
 .panel.img { padding: 0; }
 /* text panels share one top line, so headlines sit at the same height as the story slides past;
    statement, quote, opening and closing panels stay centred, as pauses */
-.panel:has(> .p-text) { align-content: start; padding-top: clamp(120px, 22svh, 210px); }
+.panel:has(> .p-text) { align-content: center; }
+/* Text panels: the body stays right under its title, and the block is centred.
+   Every block is at least this tall, with its words at the top, so short and
+   medium panels share one title line just above the middle; only the longest
+   panels sit a little higher. No half-empty panels, no gap inside the text. */
+@media (min-width: 901px) { .panel > .p-text { min-height: 46svh; } }
 .panel.img .art { position: absolute; inset: 0; }
 .p-open { text-align: center; justify-items: center; }
 .p-open .label { margin-bottom: var(--s4); }
@@ -824,7 +829,8 @@ body[data-page="about"] .a2 { background: url(../img/about/shoot.jpg) center / c
 .p-split .p-mini div { padding: var(--s3); }
 @media (max-width: 900px) { .p-text.p-split { grid-template-columns: 1fr; gap: var(--s5); } .ch-cols { height: 180px; gap: var(--s3); } .ch-donuts { gap: var(--s4); } .ch-donut { width: 104px; } .p-split .p-mini { grid-template-columns: 1fr; } }
 @media (min-width: 901px) and (max-height: 820px) {
-  .panel:has(> .p-text) { padding-top: 96px; padding-bottom: var(--s6); }
+  .panel:has(> .p-text) { padding-top: 88px; padding-bottom: var(--s6); }
+  .panel > .p-text { min-height: 56svh; }
   .ch { gap: var(--s2); }
   .ch-time > div { padding: 3px 0; }
   .ch-time .ph { margin-top: 4px; }
@@ -833,23 +839,4 @@ body[data-page="about"] .a2 { background: url(../img/about/shoot.jpg) center / c
   .ch-bars { gap: var(--s2); }
 }
 
-/* Case study text panels (desktop): every title starts on one shared line near
-   the top, and the body settles on one shared line near the bottom, so a short
-   panel reads as a composed page rather than a half-empty one. A long panel
-   simply fills the space between. Split panels do the same on the left, with
-   the chart sitting on the bottom line on the right. */
-@media (min-width: 901px) {
-  .panel:has(> .p-text) { align-content: stretch; grid-template-rows: minmax(0, 1fr); padding-bottom: clamp(80px, 13svh, 130px); }
-  .panel > .p-text:not(.p-split) { display: flex; flex-direction: column; }
-  .panel > .p-text:not(.p-split) > h2 + * { margin-top: auto; }
-  .panel > .p-text > :last-child { margin-bottom: 0; }
-  .panel > .p-text.p-split { align-items: stretch; }
-  .p-split > div:first-child { display: flex; flex-direction: column; }
-  .p-split > div:first-child > h2 + * { margin-top: auto; }
-  .p-split > div:first-child > :last-child { margin-bottom: 0; }
-  .p-split > .ch { align-self: end; }
-}
-@media (min-width: 901px) and (max-height: 820px) {
-  .panel:has(> .p-text) { padding-bottom: var(--s7); }
-}
 @media (prefers-reduced-motion: reduce) { .lb-f { animation: none; translate: none; } }
