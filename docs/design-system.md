@@ -142,9 +142,11 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 - **Case study panels**: text panels share one top line; chart panels are 80% wide
   and split into words (up to 440px) and chart (`.p-split`). Statement, quote, opening
   and closing panels stay centred.
-- **Backyard**: a showreel-style grid of tiles (after Isabel Moranta); a tile opens
-  a lightbox with a 2×2 grid of four images (after Lazy Eight), name in Gloock.
-  It opens and closes with a plain fade; nothing flies or slides in.
+- **Backyard**: an even four-column grid of tiles with a little play in size and
+  height. A tile opens a full-screen lightbox after Clay Boan's Boanyard: the name
+  large and centred at the bottom in Gloock, four pictures floating above it, the
+  page behind blurred under a soft colour per brand (`TINT` in backyard.js; use
+  cream-2 for neutral). Opening, closing and stepping are plain fades.
 - **Page transition**: a light, curved sheet with a faint blurred glow (after
   Supersolid); the new page settles in from a soft blur.
 - **Music**: one loop for home, about and backyard; a slower, drum-free version for
