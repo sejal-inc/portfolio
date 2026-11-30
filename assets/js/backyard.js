@@ -6,44 +6,49 @@
 (function () {
   'use strict';
   var PROJECTS = [
-    { k: 'annual-report', t: 'Annual report', studio: 'Sage Expense Management', role: 'Report, landing page, socials', yr: '2025' },
-    { k: 'g20', t: 'G20', studio: 'With Design Brewery', role: 'Reports and collateral', yr: '2023' },
-    { k: 'tedx', t: 'TEDx', studio: 'With Spread Design', role: 'Event identity', yr: '2024' },
-    { k: 'mahe', t: 'MAHE Bengaluru', studio: 'With Spread Design', role: 'Identity system', yr: '2024' },
-    { k: 'gox', t: 'GOx', studio: 'With Spread Design', role: 'Brand work', yr: '2024' },
-    { k: 'ledure', t: 'Ledure', studio: 'With Design Brewery', role: 'Lighting packaging', yr: '2023' },
-    { k: 'arcade', t: 'Arcade brand', studio: 'With Design Brewery', role: 'Brand identity', yr: '2023' },
-    { k: 'beverage', t: 'Beverage brand', studio: 'Studio tbc', role: '3D product models', yr: 'tbc' }
+    { k: 'annual-report', n: 5, t: 'Annual report', studio: 'Sage Expense Management', role: 'Report, landing page, socials', yr: '2025' },
+    { k: 'g20', n: 3, t: 'G20', studio: 'With Design Brewery', role: 'Reports and collateral', yr: '2023' },
+    { k: 'tedx', n: 6, t: 'TEDx', studio: 'With Spread Design', role: 'Event identity', yr: '2024' },
+    { k: 'mahe', n: 4, t: 'MAHE Bengaluru', studio: 'With Spread Design', role: 'Identity system', yr: '2024' },
+    { k: 'gox', n: 5, t: 'GOx', studio: 'With Spread Design', role: 'Brand work', yr: '2024' },
+    { k: 'ledure', n: 3, t: 'Ledure', studio: 'With Design Brewery', role: 'Lighting packaging', yr: '2023' },
+    { k: 'arcade', n: 6, t: 'Arcade brand', studio: 'With Design Brewery', role: 'Brand identity', yr: '2023' },
+    { k: 'beverage', n: 4, t: 'Beverage brand', studio: 'Studio tbc', role: '3D product models', yr: 'tbc' }
   ];
   // a soft colour per brand (swap any of these for '#EFECE5' to go neutral)
   var TINT = { 'annual-report': '#E2EEE3', g20: '#F4E6D2', tedx: '#F7DEDA', mahe: '#DFE6F3', gox: '#E2EDEF', ledure: '#F3E9D6', arcade: '#ECE0F3', beverage: '#F6DFE6' };
   var IMG = function (k, n) { return 'assets/img/backyard/' + k + (n ? '-' + n : '') + '.jpg'; };
-  // three loose arrangements, used in turn; x and y in % of the screen,
-  // width as the smaller of vw and svh so nothing reaches the name below
-  var LAYOUTS = [
-    [{ x: 6, y: 11, w: [22, 36], r: '4/5', z: 10 }, { x: 34, y: 8, w: [14, 23], r: '1/1', z: 18 }, { x: 53, y: 25, w: [17, 27], r: '1/1', z: 26 }, { x: 74, y: 9, w: [19, 32], r: '4/5', z: 14 }],
-    [{ x: 9, y: 22, w: [17, 27], r: '1/1', z: 22 }, { x: 28, y: 7, w: [21, 34], r: '4/5', z: 12 }, { x: 55, y: 10, w: [15, 24], r: '1/1', z: 26 }, { x: 73, y: 20, w: [20, 33], r: '4/5', z: 16 }],
-    [{ x: 5, y: 8, w: [18, 30], r: '4/5', z: 14 }, { x: 26, y: 26, w: [15, 25], r: '1/1', z: 24 }, { x: 45, y: 6, w: [22, 36], r: '4/5', z: 10 }, { x: 72, y: 16, w: [18, 29], r: '1/1', z: 20 }]
-  ];
-  var MOBILE = [{ x: 5, y: 10, w: [46, 99], r: '4/5', z: 10 }, { x: 55, y: 15, w: [39, 99], r: '1/1', z: 18 }, { x: 9, y: 41, w: [36, 99], r: '1/1', z: 24 }, { x: 50, y: 39, w: [43, 99], r: '4/5', z: 14 }];
+  // one scattered arrangement for each number of pictures (3 to 6), after the
+  // Boanyard: pictures spread around the screen, never in a row. x and y are the
+  // top-left corner in % of the screen; width is the smaller of the two values
+  // (vw, svh) so nothing reaches the name at the bottom on short screens
+  var LAYOUTS = {
+    3: [{ x: 8, y: 13, w: [26, 40], r: '4/3', z: 10 }, { x: 60, y: 7, w: [19, 32], r: '4/5', z: 16 }, { x: 41, y: 44, w: [15, 24], r: '1/1', z: 24 }],
+    4: [{ x: 5, y: 9, w: [19, 31], r: '4/5', z: 12 }, { x: 34, y: 17, w: [24, 36], r: '4/3', z: 20 }, { x: 77, y: 7, w: [16, 27], r: '1/1', z: 16 }, { x: 68, y: 49, w: [21, 30], r: '4/3', z: 24 }],
+    5: [{ x: 4, y: 12, w: [17, 28], r: '1/1', z: 14 }, { x: 25, y: 6, w: [20, 30], r: '4/3', z: 10 }, { x: 50, y: 22, w: [15, 25], r: '4/5', z: 24 }, { x: 75, y: 8, w: [20, 33], r: '4/5', z: 16 }, { x: 11, y: 51, w: [21, 29], r: '4/3', z: 20 }],
+    6: [{ x: 3, y: 8, w: [16, 27], r: '4/5', z: 12 }, { x: 23, y: 29, w: [14, 23], r: '1/1', z: 22 }, { x: 41, y: 7, w: [20, 30], r: '4/3', z: 10 }, { x: 66, y: 14, w: [13, 23], r: '4/5', z: 18 }, { x: 83, y: 41, w: [13, 21], r: '1/1', z: 26 }, { x: 6, y: 59, w: [17, 23], r: '4/3', z: 16 }]
+  };
+  var MOBILE = [{ x: 4, y: 9, w: [44, 99], r: '4/5', z: 10 }, { x: 54, y: 13, w: [40, 99], r: '1/1', z: 18 }, { x: 8, y: 38, w: [34, 99], r: '1/1', z: 24 }, { x: 48, y: 36, w: [46, 99], r: '4/3', z: 14 }, { x: 58, y: 56, w: [34, 99], r: '1/1', z: 20 }, { x: 6, y: 58, w: [38, 99], r: '4/3', z: 16 }];
 
   function setup(L) {
     var lb = document.querySelector('.lb'); if (!lb) return;
     document.body.appendChild(lb);                 // above the nav, outside the page's layers
     L.add(function () { lb.remove(); document.body.style.overflow = ''; });
-    var figs = [].slice.call(lb.querySelectorAll('.lb-f')), imgs = figs.map(function (f) { return f.querySelector('img'); });
     var stage = lb.querySelector('.lb-stage'), foot = lb.querySelector('.lb-foot'), title = lb.querySelector('.lb-title'), role = lb.querySelector('.lb-role'), count = lb.querySelector('.lb-count');
     var tiles = [].slice.call(document.querySelectorAll('.yard-tile'));
     var cur = -1, from = null, busy = false, byKey = false, gs = window.gsap, reduced = window.SJ.reduced;
 
-    function place(i) {
-      var lay = innerWidth <= 900 ? MOBILE : LAYOUTS[i % LAYOUTS.length];
-      figs.forEach(function (f, n) {
-        var s = lay[n];
+    function place(i) {                             // build this project's pictures in its arrangement
+      var p = PROJECTS[i], n = Math.max(3, Math.min(6, p.n || 4)), lay = innerWidth <= 900 ? MOBILE : LAYOUTS[n];
+      stage.innerHTML = '';
+      for (var k = 0; k < n; k++) {
+        var s = lay[k], f = document.createElement('figure'), im = document.createElement('img');
+        f.className = 'lb-f'; im.src = IMG(p.k, k); im.alt = k === 0 ? p.t : ''; im.decoding = 'async';
         f.style.left = s.x + '%'; f.style.top = s.y + 'svh';
         f.style.width = 'min(' + s.w[0] + 'vw, ' + s.w[1] + 'svh)'; f.style.aspectRatio = s.r;
-        f.style.setProperty('--z', s.z / 10); f.style.setProperty('--d', (6 + n * 1.3) + 's'); f.style.setProperty('--dl', (-n * 1.7) + 's');
-      });
+        f.style.setProperty('--z', s.z / 10); f.style.setProperty('--d', (6 + k * 1.1) + 's'); f.style.setProperty('--dl', (-k * 1.7) + 's');
+        f.appendChild(im); stage.appendChild(f);
+      }
     }
     function fit() {                                // shrink a long name so it stays on one line
       title.style.fontSize = '';
@@ -52,7 +57,6 @@
     }
     function fill(i) {
       var p = PROJECTS[i];
-      imgs.forEach(function (im, n) { im.src = IMG(p.k, n); im.alt = n === 0 ? p.t : ''; });
       title.textContent = p.t; role.textContent = p.studio + ' · ' + p.role + ' · ' + p.yr;
       count.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + PROJECTS.length).slice(-2);
       lb.style.setProperty('--lbc', TINT[p.k] || '#EFECE5');
