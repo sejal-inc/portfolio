@@ -451,7 +451,6 @@
     function enter(sound) {
       if (!ready || entering) return;
       entering = true;
-      slides.forEach(function (s) { s.style.transition = 'opacity .9s'; s.classList.remove('on'); });
       Sound.setOn(sound);
       store.sset('entered', '1');
       el.classList.add('is-entering');

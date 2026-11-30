@@ -352,7 +352,8 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 .loader.is-ready .loader-skip { opacity: 1; pointer-events: auto; }
 .loader.is-ready .loader-status { opacity: 0; }
 .loader.is-ready.has-pointer .loader-hint { opacity: 1; }
-.loader.is-entering { opacity: 0; transition: opacity .7s var(--ease); pointer-events: none; }   /* a plain, quick fade into the colours */
+.loader.is-entering { opacity: 0; background: #0b0a0a; transition: opacity .8s var(--ease); pointer-events: none; }   /* one solid sheet, then a plain fade into the colours */
+.loader.is-entering .loader-frame { visibility: hidden; }   /* the window and its textures go in the same frame: no cut, no texture left behind */
 .loader.is-entering .loader-br, .loader.is-entering .void span, .loader.is-entering .loader-skip, .loader.is-entering .loader-hint, .loader.is-entering .loader-tap { opacity: 0; transition: opacity .4s; }
 @media (hover: none) { .loader-hint { display: none; } .loader.is-ready .loader-tap { display: block; } }
 @media (max-width: 640px) { .void { width: 92vw; font-size: 9px; letter-spacing: .06em; gap: 1.3em; } }
