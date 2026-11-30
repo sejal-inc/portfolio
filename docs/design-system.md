@@ -1,5 +1,8 @@
 # Design system
 
+The full, browsable version (every chapter, slide layouts, chart kit, motion
+catalogue) is the “Portfolio Design System” page: https://claude.ai/artifact/2Ln1BbnSpEj84BnhFqpTK6
+
 The single source of truth is the `:root` block at the top of `assets/css/main.css`.
 Every page uses those tokens; nothing below them should hard-code a size, colour,
 radius or gap. Change a token, not a value.
@@ -92,6 +95,16 @@ their own font, size, weight, line height or tracking)
 **Shape**: `--r-sm` 12 (small boxes) · `--r-md` 20 (cards, tiles, images) ·
 `--r-lg` 28 (large panels) · `--r-pill` 999.
 
+**Depth** (three shadows only, all soft and warm): `--sh-hair` an inset 1px edge for
+pills · `--sh-lift` 0 40 90 −40 at 35% ink, for things that float (the page over the
+footer, the lightbox grid) · `--sh-deep` 0 40 80 −24 at 60% black, for objects inside
+a picture.
+
+**Motion**: `--ease` cubic-bezier(.2,.8,.2,1) for fades and colour · `--ease-out`
+cubic-bezier(.16,1,.3,1) for anything moving into place · GSAP power3.inOut for the
+page sheet, snap and lightbox · power3.out for case panel contents. Durations: hover
+0.3s · UI 0.45s · snap 0.75s · arriving 1s · charts 1.2s · page sheet 1.4–1.6s.
+
 ## 4. Components
 
 - **Button** (`.btn`, the only one): ink pill; a pink circle with an arrow sits at
@@ -112,10 +125,21 @@ their own font, size, weight, line height or tracking)
   studies. Drifts on its own, pauses on hover, can be dragged; no first or last card.
 - **Snap** (`data-snap`): full-screen sections never stop half on screen; the page
   glides to the nearest clean edge in the direction you were scrolling.
-- **Footer**: light cream; the page lifts off it with rounded corners and a soft
-  shadow. A two-line message, then two stacked columns: Around the house (pages)
+- **Footer**: ink, with cream text and one pink word; the page lifts off it with
+  rounded corners and `--sh-lift`. A two-line message, then two stacked columns: Around the house (pages)
   on the left, Elsewhere (Instagram, LinkedIn, Email) on the right.
 - **Numbers**: only percentages and multiples; no absolute client figures anywhere.
+- **Charts** (`.ch`, case studies): hand-built, no library. Ink bars on cream tracks,
+  pink for the one value that matters, cream-2 for the rest. Values in Gloock, labels
+  in Small, title in Strong, source in Caption. Forms: bars (`.ch-bars`), stacked
+  columns (`.ch-cols`), donuts (`.ch-donut`), timeline (`.ch-time`), eras
+  (`.ch-eras`), stat tiles (`.p-mini`). Values are percentages, multiples or an index
+  (Base = the period before). Bars grow in once (`.grow` → `.in`).
+- **Case study panels**: text panels share one top line; chart panels are 80% wide
+  and split into words (up to 440px) and chart (`.p-split`). Statement, quote, opening
+  and closing panels stay centred.
+- **Backyard**: a showreel-style grid of tiles (after Isabel Moranta); a tile opens
+  a lightbox with a 2×2 grid of four images (after Lazy Eight), name in Gloock.
 - **Page transition**: a light, curved sheet with a faint blurred glow (after
   Supersolid); the new page settles in from a soft blur.
 - **Music**: one loop for home, about and backyard; a slower, drum-free version for

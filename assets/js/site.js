@@ -12,6 +12,7 @@
   var body = document.body;
   var page = body.getAttribute('data-page') || '';
   var isHome = page === 'home';
+  function readPage() { page = body.getAttribute('data-page') || ''; isHome = page === 'home'; }
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var store = {
@@ -23,6 +24,40 @@
   var PIECE = 'M20 30H40C38 16 62 16 60 30H80V50C94 48 94 72 80 70V90H60C62 78 38 78 40 90H20V70C32 72 32 48 20 50Z';
   var PIECE_SVG = '<svg viewBox="10 10 90 90" aria-hidden="true"><path d="' + PIECE + '" fill="currentColor"/></svg>';
   window.SJ = Object.assign(window.SJ || {}, { PIECE: PIECE, PIECE_SVG: PIECE_SVG, reduced: reduced, fine: fine });
+
+  /* ------------------------------------------------------------------ Page lifecycle
+     Pages swap in place (see the router below), so the music, nav, cursor and
+     footer never reload. Each page's script registers a setup with
+       (window.SJQ = window.SJQ || []).push(['home', function (life) { ... }]);
+     and uses `life` for anything global (listeners, loops, observers, scroll),
+     so all of it stops cleanly when the visitor moves to another page. */
+  function Life() { this.fns = []; this.dead = false; }
+  Life.prototype = {
+    add: function (fn) { this.fns.push(fn); return fn; },
+    on: function (t, type, fn, o) { t.addEventListener(type, fn, o); this.add(function () { t.removeEventListener(type, fn, o); }); },
+    io: function (cb, o) { var x = new IntersectionObserver(cb, o); this.add(function () { x.disconnect(); }); return x; },
+    raf: function (fn) {   // a frame loop that ends with the page
+      var self = this, id = 0;
+      (function f(t) { if (self.dead) return; fn(t); id = requestAnimationFrame(f); })(performance.now());
+      this.add(function () { cancelAnimationFrame(id); });
+    },
+    every: function (fn, ms) { var id = setInterval(fn, ms); this.add(function () { clearInterval(id); }); },
+    scroll: function (fn) {   // Lenis scroll if there is one, else the native event
+      if (window.SJ.lenis) { var off = window.SJ.lenis.on('scroll', fn); this.add(typeof off === 'function' ? off : function () { window.SJ.lenis.off('scroll', fn); }); }
+      else this.on(window, 'scroll', fn, { passive: true });
+    },
+    kill: function () { this.dead = true; var f = this.fns.reverse(); this.fns = []; f.forEach(function (fn) { try { fn(); } catch (e) { console.warn(e); } }); }
+  };
+  var setups = {};
+  var live = null;   // set once the current page has started: late scripts join it
+  function register(entry) {
+    var k = entry[0], s = { fn: entry[1], early: entry[2] === 'early' };
+    (setups[k] = setups[k] || []).push(s);
+    if (live && live.page === k && !live.life.dead && (s.early || live.started)) live.start(s);
+  }
+  (window.SJQ || []).forEach(register);
+  window.SJQ = { push: register };   // scripts loaded later register straight away
+
 
   /* ------------------------------------------------------------------ Sound
      A soft generative pad and tiny interface ticks, made in the browser:
@@ -135,7 +170,6 @@
     },
     pad: function () {
       var self = this, c = this.ctx, eighth = this.beat / 2;
-      if (this.mood === 'read') { this.beat = 60 / 64; eighth = this.beat / 2; }
       var step = 0, next = c.currentTime + .1;
       clearInterval(this.padTimer);
       this.padTimer = setInterval(function () {
@@ -219,8 +253,20 @@
     }
     measure(); place(scrollY);
     window.SJ.navPlace = place;
+    window.SJ.navMeasure = function () { measure(); place(scrollY); };
     addEventListener('resize', function () { measure(); place(scrollY); });
     addEventListener('scroll', function () { if (!window.SJ.lenis) place(scrollY); }, { passive: true });
+  }
+
+  // after a page swap: which link is current, and the small name in the nav
+  function navUpdate() {
+    document.querySelectorAll('.nav a.nav-link, .menu li a').forEach(function (a) {
+      var key = (LINKS.filter(function (l) { return l.href === a.getAttribute('href'); })[0] || {}).key;
+      if (key === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var n = document.querySelector('.nav');
+    if (n) { n.classList.toggle('show-mark', !isHome); n.style.transform = ''; }
+    if (window.SJ.navMeasure) window.SJ.navMeasure();
   }
 
   function buildMenu() {
@@ -242,7 +288,6 @@
 
   /* ------------------------------------------------------------------ Footer: sharp, centred, revealed from underneath */
   function buildFooter() {
-    if (body.getAttribute('data-footer') === 'off') return;
     var f = document.createElement('footer');
     f.className = 'footer';
     var pages = [['index.html', 'Home'], ['work.html', 'Selected work'], ['backyard.html', 'Backyard'], ['about.html', 'About']];
@@ -255,11 +300,14 @@
       '</div>' +
       '<div class="footer-base"><small>© 2026 Sejal Jain</small><small>Mumbai, India</small></div>';
     body.appendChild(f);
-    var pg = document.querySelector('.page');
-    if (!pg) return;
-    pg.classList.add('has-footer-reveal');
     function size() { root.style.setProperty('--footer-h', f.offsetHeight + 'px'); }
-    size(); addEventListener('resize', size);
+    window.SJ.footerFit = function () {
+      var pg = document.querySelector('.page'), off = body.getAttribute('data-footer') === 'off';
+      f.style.display = off ? 'none' : '';
+      if (pg && !off) pg.classList.add('has-footer-reveal');
+      size();
+    };
+    window.SJ.footerFit(); addEventListener('resize', size);
   }
 
   /* ------------------------------------------------------------------ Cursor
@@ -303,7 +351,7 @@
     // the ring is ink on light surfaces and cream on dark ones, so it never disappears
     function onDark() {
       var el = document.elementFromPoint(x, y); if (!el) return false;
-      if (el.closest('[data-dark], .loader, .lost')) return true;
+      if (el.closest('[data-dark], .footer, .loader, .lost')) return true;
       return body.classList.contains('rays-on') && !!el.closest('.hero, .intro');
     }
     (function loop() {
@@ -450,6 +498,48 @@
       if (reduced) root.classList.remove('pt-in'); else setTimeout(reveal, 120);
     }
     addEventListener('pageshow', function (e) { if (e.persisted) { wrap.classList.remove('is-on'); root.classList.remove('pt-in'); } });
+
+    /* The router: the next page is fetched while the sheet rises, the old page
+       stops, the new one is swapped in under the sheet, and the sheet lifts.
+       The document never reloads, so the music plays straight through. Anything
+       unexpected falls back to a normal page load. */
+    var busy = false, loaded = {};
+    [].forEach.call(document.querySelectorAll('script[src]'), function (sc) { loaded[sc.getAttribute('src')] = true; });
+    function loadScript(src) {
+      return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.body.appendChild(sc); loaded[src] = true; });
+    }
+    function go(href, push) {
+      if (busy) return; busy = true;
+      var got = fetch(href, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.text(); });
+      var covered = new Promise(function (ok) { reduced ? ok() : cover(ok); });
+      Promise.all([got, covered]).then(function (res) {
+        var doc = new DOMParser().parseFromString(res[0], 'text/html'), next = doc.querySelector('.page');
+        if (!next) throw 'no page';
+        var need = [].map.call(doc.querySelectorAll('script[src]'), function (sc) { return sc.getAttribute('src'); }).filter(function (src) { return !loaded[src]; });
+        unmount();
+        store.sset('entered', '1');                       // no loader once you're in
+        return need.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve()).then(function () {
+          document.title = doc.title;
+          ['data-page', 'data-footer'].forEach(function (a) { var v = doc.body.getAttribute(a); if (v === null) body.removeAttribute(a); else body.setAttribute(a, v); });
+          body.classList.remove('rays-on'); (doc.body.className || '').split(/\s+/).forEach(function (c) { if (c) body.classList.add(c); });
+          root.style.removeProperty('--rp');
+          root.classList.add('pt-in');                     // the new page starts soft, then comes into focus
+          var cur = document.querySelector('.page'), fresh = document.importNode(next, true);
+          cur.parentNode.replaceChild(fresh, cur);
+          if (push) history.pushState({ sj: 1 }, '', href);
+          var hash = new URL(href, location.href).hash.slice(1);
+          if (window.SJ.lenis) window.SJ.lenis.scrollTo(0, { immediate: true, force: true }); scrollTo(0, 0);
+          mount(false);
+          if (window.SJ.lenis) window.SJ.lenis.resize();
+          busy = false;
+          if (reduced) root.classList.remove('pt-in'); else requestAnimationFrame(function () { requestAnimationFrame(reveal); });
+          if (hash) setTimeout(function () { window.SJ.scrollToId(hash, false); }, 900);
+        });
+      }).catch(function () { location.href = href; });
+    }
+    window.SJ.go = go;
+    addEventListener('popstate', function () { go(location.href, false); });
+    history.replaceState({ sj: 1 }, '');
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a[href]');
       if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
@@ -459,22 +549,21 @@
         if (!url.hash) { e.preventDefault(); if (window.SJ.lenis) window.SJ.lenis.scrollTo(0, { duration: 1.6 }); else if (window.gsap && window.ScrollToPlugin) gsap.to(window, { scrollTo: 0, duration: 1.4, ease: 'power3.inOut' }); else scrollTo({ top: 0, behavior: 'smooth' }); }
         return;
       }
-      if (reduced) return;
+      if (/(^|\/)404\.html$/.test(url.pathname)) return;
       e.preventDefault();
-      try { sessionStorage.setItem('sj.pt', '1'); } catch (err) {}
       Sound.tick(true);
-      cover(function () { location.href = url.href; });
+      go(url.href, true);
     });
   }
 
   /* ------------------------------------------------------------------ Small behaviours */
-  function scrl() {
+  function scrl(life) {
     var el = document.querySelector('.scrl .g'); if (!el || reduced) return;
     var words = ['s cr l', 'scroll'], i = 0;
     function swap() { i = 1 - i; scrambleTo(el, words[i]); }
-    setInterval(swap, 2600);
+    life.every(swap, 2600);
     var near = false;
-    addEventListener('pointermove', function (e) {
+    life.on(window, 'pointermove', function (e) {
       var r = el.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
       if (d < 120 && !near) { near = true; swap(); } else if (d > 160) near = false;
     }, { passive: true });
@@ -490,13 +579,13 @@
     });
   }
 
-  function reveals() {
+  function reveals(life) {
     var un = document.querySelectorAll('.unveil');
     if (!('IntersectionObserver' in window) || reduced) un.forEach(function (n) { n.classList.add('in'); });
-    else { var io2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io2.unobserve(e.target); } }); }, { threshold: .5 }); un.forEach(function (n) { io2.observe(n); }); }
-    var items = document.querySelectorAll('.reveal');
+    else { var io2 = life.io(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io2.unobserve(e.target); } }); }, { threshold: .5 }); un.forEach(function (n) { io2.observe(n); }); }
+    var items = document.querySelectorAll('.reveal, .grow');
     if (!('IntersectionObserver' in window) || reduced) { items.forEach(function (n) { n.classList.add('in'); }); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .15 });
+    var io = life.io(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .15 });
     items.forEach(function (n) { io.observe(n); });
   }
 
@@ -505,8 +594,10 @@
      scrolling settles inside or next to one, the page glides on, in the
      direction it was going, to the nearest clean edge: the section filling the
      screen, or the section fully gone. */
-  function snapSections() {
+  function snapSections(life) {
+    window.SJ.snapWheel = null;
     var els = [].slice.call(document.querySelectorAll('[data-snap]')); if (!els.length) return;
+    life.add(function () { window.SJ.snapWheel = null; });
     var last = scrollY, dir = 1, timer = null, gliding = false, cool = false, lastWheel = 0, lastAbs = 0;
     function docTop(el) { return el.getBoundingClientRect().top + scrollY; }
     function stopsAt() {
@@ -555,7 +646,8 @@
       var y = scrollY; if (y !== last) dir = y > last ? 1 : -1; last = y;
       clearTimeout(timer); if (!gliding) timer = setTimeout(settle, 140);
     }
-    if (window.SJ.lenis) window.SJ.lenis.on('scroll', onScroll); else addEventListener('scroll', onScroll, { passive: true });
+    life.scroll(onScroll);
+    life.add(function () { clearTimeout(timer); });
   }
 
   /* ------------------------------------------------------------------ Start */
@@ -573,11 +665,41 @@
   buildFooter();
   buildCursor();
   anchors();
-  snapSections();
   pageTransition();
-  scrl();
-  copyEmail();
-  document.querySelectorAll('[data-sound]').forEach(function (b) { b.addEventListener('click', function () { Sound.setOn(!Sound.on); }); });
+
+  // everything that belongs to one page, started on load and after every swap
+  var life = null, ctx = null;
+  function mount(first) {
+    readPage();
+    Sound.mood = /^(case|work)$/.test(page) ? 'read' : 'main';   // switches at the next beat, no restart
+    life = new Life();
+    var L = life;
+    function start(s) {
+      var exec = function () { var c = s.fn(L); if (typeof c === 'function') L.add(c); };
+      if (window.gsap && gsap.context) { var c2 = gsap.context(exec); L.add(function () { c2.revert(); }); } else exec();
+    }
+    function run(early) { (setups[page] || []).forEach(function (s) { if (!!s.early === early) start(s); }); }
+    live = { page: page, life: L, started: false, start: function (s) { start(s); if (window.ScrollTrigger) ScrollTrigger.refresh(); } };
+    navUpdate();
+    if (window.SJ.footerFit) window.SJ.footerFit();
+    run(true);                                        // e.g. the hero colours, before the loader
+    var after = function () {
+      if (L.dead) return;
+      reveals(L); snapSections(L); scrl(L); copyEmail();
+      if (window.SJ.lensScan) window.SJ.lensScan();
+      run(false); live.started = true;
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    };
+    if (first) runLoader(function () { after(); window.SJ.ready = true; document.dispatchEvent(new CustomEvent('sj:ready'));
+      if (window.SJ.pendingHash) { var id = window.SJ.pendingHash; setTimeout(function () { window.SJ.scrollToId(id, false); }, 700); } });
+    else after();
+  }
+  function unmount() {
+    if (life) life.kill();
+    if (window.ScrollTrigger) ScrollTrigger.getAll().forEach(function (t) { t.kill(); });
+    body.style.overflow = '';
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-sound]')) Sound.setOn(!Sound.on); });
   // music plays only while this tab is in front: it fades out when the visitor
   // switches tab or window, and comes back (if it was on) when they return
   function away(hidden) {
@@ -606,10 +728,5 @@
     evs.forEach(function (n) { addEventListener(n, nudge, { capture: true, passive: true }); });
   }
 
-  runLoader(function () {
-    reveals();
-    window.SJ.ready = true;
-    document.dispatchEvent(new CustomEvent('sj:ready'));
-    if (window.SJ.pendingHash) { var id = window.SJ.pendingHash; setTimeout(function () { window.SJ.scrollToId(id, false); }, 700); }
-  });
+  mount(true);
 })();

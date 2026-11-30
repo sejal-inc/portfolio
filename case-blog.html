@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#F5F0E6">
 <link rel="preload" href="assets/fonts/Geist.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <script>try{if(sessionStorage.getItem("sj.pt"))document.documentElement.classList.add("pt-in")}catch(e){}</script>
 </head>
 <body data-page="case">
@@ -54,6 +55,30 @@
         <p class="p-big">How do you make long, dense finance content something people <span class="accent">want</span> to read?</p>
       </section>
 
+      <section class="panel w-80">
+        <div class="p-text p-split">
+          <div>
+          <p class="label">Three years at a glance</p>
+          <h2>Three eras, three <span class="accent">rebuilds</span></h2>
+          <p>Each era rebuilt the blog’s design system. The reading features and components shipped inside them, and measurement ran alongside the last one.</p>
+          </div>
+          <figure class="ch grow">
+            <div class="ch-eras"><div class="pk"><b>Pink</b><span>Jul 2023 – Oct 2024</span></div><div class="pu"><b>Purple</b><span>Oct 2024 – Oct 2025</span></div><div class="gr"><b>Green</b><span>Oct 2025 – now</span></div></div>
+            <div class="ch-time">
+              <div><em>2023</em><span>Infographics start breaking up long posts</span></div>
+              <div><em>Nov 2024</em><span>Progress bar on every post</span></div>
+              <div><em>Mar 2025</em><span>Annual benchmark report launches</span></div>
+              <div><em>Jun 2025</em><span>FAQs on selected posts</span></div>
+              <div><em>Jul 2025</em><span>Table of contents on every post</span></div>
+              <div><em>Oct 2025</em><span>Site-wide rebrand; banners become CMS components</span></div>
+              <div><em>2026</em><span>Callout cards, quote banners, product review cards</span></div>
+              <div class="r"><em>Sep 2026</em><span>Measurement baseline and dashboard</span></div>
+            </div>
+            <p class="ch-src">Project records, July 2023 to October 2026</p>
+          </figure>
+        </div>
+      </section>
+
       <section class="panel w-60">
         <div class="p-text">
           <p class="label">Pink era · 2023 to 2024</p>
@@ -75,7 +100,7 @@
             <tr><td>FAQs</td><td>Follow-up questions go unanswered · Jun 2025</td></tr>
             <tr><td>Table of contents</td><td>Readers can’t jump to the part they need · Jul 2025</td></tr>
           </table>
-          <p style="margin-top:18px">I also designed our annual benchmark report almost end to end. It mostly reached people already on our site: <strong>well designed, and still underperformed.</strong> Who a report reaches is part of the design.</p>
+          <p style="margin-top:18px">In March 2025 I designed our annual benchmark report almost end to end: the report, its landing page, the supporting blogs and the social posts. It mostly reached people already on our site: <strong>well designed, and still underperformed.</strong> Next time, more of the data as visuals, and an interactive version instead of a PDF.</p>
         </div>
       </section>
 
@@ -83,33 +108,77 @@
         <div class="p-text">
           <p class="label">Green era · 2025 to now</p>
           <h2>From flat images to components, ready for <span class="accent">AI search</span></h2>
-          <p>After an acquisition, the company rebranded in October 2025. I rebuilt the system a third time, and turned the blog’s recurring visuals into reusable CMS components. Images were slow to update, broke on phones, were invisible to search engines and couldn’t be measured. Components fixed all four.</p>
-          <div class="p-mini">
-            <div><b>~50%</b><span>blog traffic lost as search moved to AI answers</span></div>
-            <div><b>−8%</b><span>only, among readers ready to buy</span></div>
-            <div><b>AI &gt; links</b><span>AI tools overtook backlinks as a referral source</span></div>
-          </div>
-          <p>I can’t claim the components caused that. What I can show is that when search changed, the content was already in a form machines can read.</p>
+          <p>After an acquisition, the company rebranded in October 2025. I rebuilt the system a third time, and turned the blog’s recurring visuals into reusable CMS components, working with the content team and web developers: I designed each one, supported the build and ran QA through launch.</p>
+          <table class="p-table">
+            <tr><td>Call-to-action banners</td><td>Nearly every post · Oct 2025</td></tr>
+            <tr><td>Callout and quote cards</td><td>Selected posts · Jan 2026</td></tr>
+            <tr><td>Product review cards</td><td>Comparison posts · Mar 2026</td></tr>
+          </table>
+          <p style="margin-top:18px">Images were slow to update, broke on phones, were invisible to search engines and couldn’t be measured. Components fixed all four. My manager’s review credited them with better responsiveness, search support, consistency and upkeep.</p>
         </div>
       </section>
 
-      <section class="panel w-60">
-        <div class="p-text">
+      <section class="panel w-60 img" aria-hidden="true"><img class="art media" src="assets/img/case/blog-components.jpg" alt="" loading="lazy"></section>
+
+      <section class="panel w-80">
+        <div class="p-text p-split">
+          <div>
+          <p class="label">When search moved to AI</p>
+          <h2>The readers who mattered <span class="accent">stayed</span></h2>
+          <p>Through 2025 and 2026, more answers came from AI and fewer clicks reached websites. The blog’s structure (progress bar, FAQs, contents, crawlable components) had gone live about 18 months before the company had an AI-search strategy.</p>
+
+          <p style="margin-top:18px">Referrals from AI tools also overtook referrals from backlinks, with no deliberate investment. I can’t claim the components caused that. What I can show is that when search changed, the content was already in a form machines can read.</p>
+          </div>
+          <figure class="ch grow" role="img" aria-label="Change in blog traffic by reader: early-stage readers down 54%, all readers down about 50%, readers ready to buy down 8%">
+            <p class="ch-title">Change in blog traffic, by reader</p>
+            <div class="ch-bars">
+              <div><span>Early-stage readers</span><i style="--v:54%"></i><b>−54%</b></div>
+              <div class="mute"><span>All readers</span><i style="--v:50%"></i><b>~−50%</b></div>
+              <div class="hot"><span>Ready to buy</span><i style="--v:8%"></i><b>−8%</b></div>
+            </div>
+            <p class="ch-src">GA4 and Search Console, 2025 to 2026</p>
+          </figure>
+        </div>
+      </section>
+
+      <section class="panel w-80">
+        <div class="p-text p-split">
+          <div>
           <p class="label">Measuring it · 2025 to 2026</p>
           <h2>A failed first attempt, then a <span class="accent">working</span> system</h2>
-          <p>My first attempt failed because visuals were images: there was no way to tie a number to one visual. Components solved that. In 2026 I built a registry of every blog feature, a map of every page each appears on, one clean baseline across all our data sources, and a dashboard to read it.</p>
-          <div class="p-bars" role="img" aria-label="Share of readers who reach halfway: desktop 33%, all readers 28%, mobile 19%">
-            <div><span>Desktop</span><i style="--v:33%"></i><em>33%</em></div>
-            <div><span>All readers</span><i style="--v:28%"></i><em>28%</em></div>
-            <div><span>Mobile</span><i style="--v:19%"></i><em>19%</em></div>
+          <p>My first attempt failed because visuals were images: there was no way to tie a number to one visual. Components solved that. In 2026 I built a registry of every blog feature, a map of every page each appears on, one clean baseline across all our data sources (with bot traffic removed: one week of it made up about 86% of all sessions), and a dashboard to read it, with a deck for leadership, design and content.</p>
+
+          <p style="margin-top:18px">That gave the reading work a hard number to move, and pointed to mobile. The first comparisons raised questions too: pages with banners were scrolled less. That isn’t proof; it’s a test worth running.</p>
           </div>
-          <p class="label" style="margin-bottom:16px">Readers who reach halfway through a post · September 2026 baseline</p>
-          <p>That gave the reading work a hard number to move, and pointed to mobile as the next problem.</p>
+          <figure class="ch grow" role="img" aria-label="Readers who reach halfway through a post: desktop 33%, all readers 28%, mobile 19%">
+            <p class="ch-title">Readers who reach halfway through a post</p>
+            <div class="ch-bars">
+              <div><span>Desktop</span><i style="--v:33%"></i><b>33%</b></div>
+              <div><span>All readers</span><i style="--v:28%"></i><b>28%</b></div>
+              <div class="hot"><span>Mobile</span><i style="--v:19%"></i><b>19%</b></div>
+            </div>
+            <p class="ch-src">Clarity and GA4, September 2026 baseline</p>
+          </figure>
         </div>
       </section>
 
       <section class="panel w-45" style="background:var(--ink);color:var(--cream);border-color:transparent">
         <p class="p-quote">The dashboard creates the shortlist. Testing creates the <span class="accent">evidence.</span></p>
+      </section>
+
+      <section class="panel w-60">
+        <div class="p-text">
+          <p class="label">Beyond the blog</p>
+          <h2>The same instinct, in <span class="accent">other</span> work</h2>
+          <ul class="p-list">
+            <li><b>Brand transition</b><span>Existing marketing collateral rebuilt to the new parent brand, at speed · Q4 2025</span></li>
+            <li><b>Partner enablement</b><span>Persona-specific documents: one product story, adapted for each reader</span></li>
+            <li><b>Sales collateral</b><span>Expense categories, certification decks, dashboard pages, launch assets</span></li>
+            <li><b>Icon library</b><span>New icon families, matched to the existing system · Sep 2026</span></li>
+            <li><b>Modular Publisher</b><span>A Figma plugin prototype that turns rough content into editable one-pagers, reports and decks</span></li>
+            <li><b>One that didn’t work</b><span>A modular collateral system assembled with AI. It worked, but wasn’t good enough, so I scrapped it.</span></li>
+          </ul>
+        </div>
       </section>
 
       <section class="panel w-60">
@@ -120,7 +189,9 @@
             <tr><td>Readability compounds</td><td>Work done to help people read ended up helping machines read too.</td></tr>
             <tr><td>Build the system</td><td>Images were faster to ship. Components scaled and could be measured.</td></tr>
             <tr><td>Measure first</td><td>I couldn’t prove my early work because I hadn’t built a way to see it.</td></tr>
+            <tr><td>Reach is design</td><td>The report was well designed and still underperformed. Who it reaches, and in what form, is part of the design.</td></tr>
           </table>
+          <p style="margin-top:18px">Along the way: “often exceeds expectations” in my latest review, and an intern I mentored converted to a full-time role.</p>
         </div>
       </section>
 

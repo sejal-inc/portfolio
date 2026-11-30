@@ -2,7 +2,7 @@
    On phones the panels simply stack. */
 (function () {
   'use strict';
-  function init() {
+  function setup(L) {
     var hs = document.querySelector('.hs'), track = document.querySelector('.hs-track'), bar = document.querySelector('.hs-progress');
     if (!hs || !track || !window.gsap || !window.ScrollTrigger) return;
     var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,6 +31,7 @@
       return function () { if (bar) bar.style.opacity = 0; };
     });
     ScrollTrigger.refresh();
+    return function () { mm.revert(); };
   }
-  if (window.SJ && window.SJ.ready) init(); else document.addEventListener('sj:ready', init);
+  (window.SJQ = window.SJQ || []).push(['case', setup]);
 })();

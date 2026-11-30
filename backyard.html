@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#F5F0E6">
 <link rel="preload" href="assets/fonts/Geist.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <script>try{if(sessionStorage.getItem("sj.pt"))document.documentElement.classList.add("pt-in")}catch(e){}</script>
 </head>
 <body data-page="backyard">
@@ -15,31 +16,34 @@
   <header class="page-head">
     <p class="kicker">Backyard</p>
     <h1 class="display h1" style="margin-top:22px">Things I’ve made, <span class="accent">brand by brand.</span></h1>
-    <p class="lead">A selection of work done in-house at Sage Expense Management (formerly Fyle), and with studios in Delhi and Bengaluru. Drag the strip, or just keep scrolling.</p>
+    <p class="lead">A selection of work done in-house at Sage Expense Management (formerly Fyle), and with studios in Delhi and Bengaluru. Open any picture to see more of the project.</p>
   </header>
 
-  <div class="loop" aria-label="Work, scrolling strip">
-    <div class="loop-track">
-      <figure class="tile"><div class="art a1"></div><figcaption><span>Annual report</span><span>2025</span></figcaption></figure>
-      <figure class="tile"><div class="art a2"></div><figcaption><span>G20</span><span>2023</span></figcaption></figure>
-      <figure class="tile"><div class="art a3"></div><figcaption><span>TEDx</span><span>2024</span></figcaption></figure>
-      <figure class="tile"><div class="art a4"></div><figcaption><span>Ledure</span><span>2023</span></figcaption></figure>
-      <figure class="tile"><div class="art a5"></div><figcaption><span>MAHE Bengaluru</span><span>2024</span></figcaption></figure>
-      <figure class="tile"><div class="art a6"></div><figcaption><span>GOx</span><span>2024</span></figcaption></figure>
-      <figure class="tile"><div class="art a7"></div><figcaption><span>Arcade brand</span><span>2023</span></figcaption></figure>
-      <figure class="tile"><video class="art a8 media" src="assets/video/beverage.mp4" poster="assets/img/backyard/beverage.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><span>Beverage, 3D</span><span>Year tbc</span></figcaption></figure>
+  <!-- The yard: every project as a picture (after Isabel Moranta's showreel row).
+       Click one and it grows into a lightbox with a four-image grid (after Lazy Eight). -->
+  <section class="yard" aria-label="Projects" data-yard>
+    <div class="yard-row">
+      <button class="yard-tile t1" type="button" data-open="0" data-cursor="work" data-cursor-text="Open" aria-label="Open Annual report"><img class="media" src="assets/img/backyard/annual-report.jpg" alt="" loading="lazy"><span class="yard-cap"><span>Annual report</span><span>2025</span></span></button>
+      <button class="yard-tile t2" type="button" data-open="1" data-cursor="work" data-cursor-text="Open" aria-label="Open G20"><img class="media" src="assets/img/backyard/g20.jpg" alt="" loading="lazy"><span class="yard-cap"><span>G20</span><span>2023</span></span></button>
+      <button class="yard-tile t3" type="button" data-open="2" data-cursor="work" data-cursor-text="Open" aria-label="Open TEDx"><img class="media" src="assets/img/backyard/tedx.jpg" alt="" loading="lazy"><span class="yard-cap"><span>TEDx</span><span>2024</span></span></button>
+      <button class="yard-tile t4" type="button" data-open="3" data-cursor="work" data-cursor-text="Open" aria-label="Open MAHE Bengaluru"><img class="media" src="assets/img/backyard/mahe.jpg" alt="" loading="lazy"><span class="yard-cap"><span>MAHE Bengaluru</span><span>2024</span></span></button>
+      <p class="yard-mid" aria-hidden="true">( Pick one to open )</p>
+      <button class="yard-tile t5" type="button" data-open="4" data-cursor="work" data-cursor-text="Open" aria-label="Open GOx"><img class="media" src="assets/img/backyard/gox.jpg" alt="" loading="lazy"><span class="yard-cap"><span>GOx</span><span>2024</span></span></button>
+      <button class="yard-tile t6" type="button" data-open="5" data-cursor="work" data-cursor-text="Open" aria-label="Open Ledure"><img class="media" src="assets/img/backyard/ledure.jpg" alt="" loading="lazy"><span class="yard-cap"><span>Ledure</span><span>2023</span></span></button>
+      <button class="yard-tile t7" type="button" data-open="6" data-cursor="work" data-cursor-text="Open" aria-label="Open Arcade brand"><img class="media" src="assets/img/backyard/arcade.jpg" alt="" loading="lazy"><span class="yard-cap"><span>Arcade brand</span><span>2023</span></span></button>
+      <button class="yard-tile t8" type="button" data-open="7" data-cursor="work" data-cursor-text="Open" aria-label="Open Beverage brand"><video class="media" src="assets/video/beverage.mp4" poster="assets/img/backyard/beverage.jpg" muted loop playsinline autoplay preload="metadata"></video><span class="yard-cap"><span>Beverage brand</span><span>tbc</span></span></button>
     </div>
-  </div>
+  </section>
 
   <section class="wrap index" aria-label="Index">
-    <a class="index-row" href="#" data-art="a1" data-cursor="Soon"><b>Annual report</b><span>Sage Expense Management</span><span>Report, landing page, socials</span><em>2025</em></a>
-    <a class="index-row" href="#" data-art="a2" data-cursor="Soon"><b>G20</b><span>With Design Brewery</span><span>Reports and collateral</span><em>2023</em></a>
-    <a class="index-row" href="#" data-art="a3" data-cursor="Soon"><b>TEDx</b><span>With Spread Design</span><span>Event identity</span><em>2024</em></a>
-    <a class="index-row" href="#" data-art="a5" data-cursor="Soon"><b>MAHE Bengaluru</b><span>With Spread Design</span><span>Identity system</span><em>2024</em></a>
-    <a class="index-row" href="#" data-art="a6" data-cursor="Soon"><b>GOx</b><span>With Spread Design</span><span>Brand work</span><em>2024</em></a>
-    <a class="index-row" href="#" data-art="a4" data-cursor="Soon"><b>Ledure</b><span>With Design Brewery</span><span>Lighting packaging</span><em>2023</em></a>
-    <a class="index-row" href="#" data-art="a7" data-cursor="Soon"><b>Arcade brand</b><span>With Design Brewery</span><span>Brand identity</span><em>2023</em></a>
-    <a class="index-row" href="#" data-art="a8" data-cursor="Soon"><b>Beverage brand</b><span>Studio tbc</span><span>3D product models</span><em>tbc</em></a>
+    <button class="index-row" type="button" data-open="0"><b>Annual report</b><span>Sage Expense Management</span><span>Report, landing page, socials</span><em>2025</em></button>
+    <button class="index-row" type="button" data-open="1"><b>G20</b><span>With Design Brewery</span><span>Reports and collateral</span><em>2023</em></button>
+    <button class="index-row" type="button" data-open="2"><b>TEDx</b><span>With Spread Design</span><span>Event identity</span><em>2024</em></button>
+    <button class="index-row" type="button" data-open="3"><b>MAHE Bengaluru</b><span>With Spread Design</span><span>Identity system</span><em>2024</em></button>
+    <button class="index-row" type="button" data-open="4"><b>GOx</b><span>With Spread Design</span><span>Brand work</span><em>2024</em></button>
+    <button class="index-row" type="button" data-open="5"><b>Ledure</b><span>With Design Brewery</span><span>Lighting packaging</span><em>2023</em></button>
+    <button class="index-row" type="button" data-open="6"><b>Arcade brand</b><span>With Design Brewery</span><span>Brand identity</span><em>2023</em></button>
+    <button class="index-row" type="button" data-open="7"><b>Beverage brand</b><span>Studio tbc</span><span>3D product models</span><em>tbc</em></button>
   </section>
 
   <section class="sec contact wrap" id="contact" aria-label="Contact">
@@ -50,8 +54,29 @@
       <a class="link-u" href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
     </div>
   </section>
+  <div class="lb" role="dialog" aria-modal="true" aria-label="Project" hidden>
+    <div class="lb-bg" data-close></div>
+    <div class="lb-body">
+      <div class="lb-grid">
+        <figure class="lb-cell"><img alt=""></figure>
+        <figure class="lb-cell"><img alt=""></figure>
+        <figure class="lb-cell"><img alt=""></figure>
+        <figure class="lb-cell lb-card"><b></b><span></span></figure>
+      </div>
+      <div class="lb-info">
+        <p class="label lb-meta"></p>
+        <h2 class="lb-title"></h2>
+        <p class="lb-role"></p>
+        <div class="lb-ctrl">
+          <button class="icon-btn" type="button" data-prev aria-label="Previous project">←</button>
+          <span class="lb-count"></span>
+          <button class="icon-btn" type="button" data-next aria-label="Next project">→</button>
+        </div>
+      </div>
+      <button class="pill lb-close" type="button" data-close>Close</button>
+    </div>
+  </div>
 </div>
-<div class="peek" aria-hidden="true"><div class="art"></div></div>
 
 <script src="assets/vendor/lenis.min.js" defer></script>
 <script src="assets/vendor/gsap.min.js" defer></script>

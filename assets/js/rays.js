@@ -8,7 +8,8 @@
    Fixed behind the hero and intro; fades once the intro reaches mid-screen. */
 (function () {
   'use strict';
-  var SJ = window.SJ = window.SJ || {};
+  function setup(L) {
+  var SJ = window.SJ;
   var done; SJ.heroReady = new Promise(function (r) { done = r; });
   var cv = document.getElementById('rays');
   if (!cv) { done(); return; }
@@ -112,18 +113,18 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
-  size(); addEventListener('resize', size);
+  size(); L.on(window, 'resize', size);
 
   // the vanishing point follows the pointer with a soft lag
   var tx = .5, ty = .5, cx = .5, cy = .5;
-  addEventListener('pointermove', function (e) {
+  L.on(window, 'pointermove', function (e) {
     tx = .5 + (e.clientX / innerWidth - .5) * .34; ty = .5 - (e.clientY / innerHeight - .5) * .3;
   }, { passive: true });
 
   var on = true, raf = 0, t0 = performance.now(), first = true, last = t0;
   SJ.raysOn = function (v) { if (v === on) return; on = v; if (on && !raf) raf = requestAnimationFrame(frame); };
   function frame(now) {
-    raf = 0;
+    raf = 0; if (L.dead) return;
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     var k = 1 - Math.exp(-dt * 2.4); cx += (tx - cx) * k; cy += (ty - cy) * k;
     var t = reduced ? 30 : (now - t0) / 1000 + 8, ax = innerWidth / Math.min(innerWidth, innerHeight), ay = innerHeight / Math.min(innerWidth, innerHeight);
@@ -137,6 +138,9 @@
     if (first) { first = false; cv.classList.add('is-live'); done(); }
     if (on && !reduced) raf = requestAnimationFrame(frame);
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && on && !raf) raf = requestAnimationFrame(frame); });
+  L.on(document, 'visibilitychange', function () { if (!document.hidden && on && !raf) raf = requestAnimationFrame(frame); });
   raf = requestAnimationFrame(frame);
+  L.add(function () { cancelAnimationFrame(raf); SJ.raysOn = null; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
+  }
+  (window.SJQ = window.SJQ || []).push(['home', setup, 'early']);
 })();

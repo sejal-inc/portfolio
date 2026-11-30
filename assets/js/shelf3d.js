@@ -201,11 +201,19 @@ export async function mount(root, base) {
     if (on === running) return; running = on;
     if (on) { last = performance.now(); requestAnimationFrame(frame); }
   }
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; setRun(visible && !document.hidden); }).observe(root);
-  document.addEventListener('visibilitychange', () => setRun(visible && !document.hidden));
+  const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; setRun(visible && !document.hidden); });
+  io.observe(root);
+  const vis = () => setRun(visible && !document.hidden);
+  document.addEventListener('visibilitychange', vis);
+  // leaving the page: stop drawing and give the graphics memory back
+  function destroy() {
+    setRun(false); io.disconnect(); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', vis);
+    scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => { if (x.map) x.map.dispose(); x.dispose(); }); });
+    renderer.dispose(); renderer.forceContextLoss();
+  }
   root.classList.add('is-ready');
   frame(performance.now());
-  return { items, pick: () => hovered, hover: (i) => { hovered = i == null ? null : items[i]; touchPick = true; } };
+  return { items, destroy, pick: () => hovered, hover: (i) => { hovered = i == null ? null : items[i]; touchPick = true; } };
 }
 
 /* A hardback: boards, spine and a page block, with printed type. */

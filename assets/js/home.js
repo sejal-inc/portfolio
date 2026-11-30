@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var L = null;   // this visit's lifecycle (see site.js): listeners, loops and observers end with the page
 
   /* ---------------- Timed tabs: used by Selected work and the process.
      Each tab plays for `dur` seconds (a line fills over it), then the next one
@@ -27,8 +28,9 @@
     tabs.forEach(function (t, k) { t.addEventListener('click', function () { if (k !== i) show(k, true); }); });
     root.addEventListener('pointerenter', function () { hover = true; if (tw) tw.pause(); });
     root.addEventListener('pointerleave', function () { hover = false; if (tw && visible) tw.resume(); });
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (tw) { if (visible && !hover) tw.resume(); else tw.pause(); } }, { threshold: .3 }).observe(root);
+    L.io(function (es) { visible = es[0].isIntersecting; if (tw) { if (visible && !hover) tw.resume(); else tw.pause(); } }, { threshold: .3 }).observe(root);
     show(0);
+    L.add(function () { if (tw) tw.kill(); });
   }
   /* Selected work: a timed carousel. The line in the top timer fills over 7 seconds,
      then the next project comes up. Arrows step through; hovering the words pauses;
@@ -54,8 +56,9 @@
     var words = r.querySelector('.work-texts');
     words.addEventListener('pointerenter', function () { hover = true; if (tw) tw.pause(); });
     words.addEventListener('pointerleave', function () { hover = false; if (tw && visible) tw.resume(); });
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (tw) { if (visible && !hover) tw.resume(); else tw.pause(); } }, { threshold: .4 }).observe(r);
+    L.io(function (es) { visible = es[0].isIntersecting; if (tw) { if (visible && !hover) tw.resume(); else tw.pause(); } }, { threshold: .4 }).observe(r);
     show(0);
+    L.add(function () { if (tw) tw.kill(); });
   }
   function process() { var r = document.querySelector('[data-process]'); if (r) timedTabs(r, '.proc-tab', '.proc-panel', 6, null); }
 
@@ -74,7 +77,7 @@
       row.querySelectorAll('.res-card').forEach(function (c, i) { if (i >= row.children.length / copies) c.setAttribute('aria-hidden', 'true'); });
       if (window.SJ.lensScan) window.SJ.lensScan();
     }
-    fill(); addEventListener('resize', function () { fill(); });
+    fill(); L.on(window, 'resize', function () { fill(); });
     box.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
     box.addEventListener('pointerleave', function () { hover = false; });
     box.addEventListener('pointerdown', function (e) { down = true; moved = false; x0 = last0 = e.clientX; box.classList.add('is-drag'); box.setPointerCapture(e.pointerId); });
@@ -83,9 +86,9 @@
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     box.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
     box.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); x -= e.deltaX; } }, { passive: false });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(box);
+    if ('IntersectionObserver' in window) L.io(function (es) { visible = es[0].isIntersecting; }).observe(box);
     var t0 = performance.now(), cur = speed;
-    (function tick(t) {
+    L.raf(function tick(t) {
       var dt = Math.min(.05, (t - t0) / 1000); t0 = t;
       if (visible) {
         cur += (((hover || down || reduced) ? 0 : speed) - cur) * (1 - Math.exp(-dt * 4));
@@ -94,8 +97,7 @@
         if (setW) { x = ((x % setW) - setW) % setW; }  // wrap: always one set to the left
         row.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
       }
-      requestAnimationFrame(tick);
-    })(t0);
+    });
   }
 
   /* ---------------- Skills shelf: real objects and books in 3D (shelf3d.js).
@@ -103,16 +105,16 @@
   function shelf() {
     var sec = document.querySelector('[data-shelf]'); if (!sec) return;
     var stage = sec.querySelector('.shelf3d');
-    var started = false;
+    var started = false, life = L;
     function start() {
       if (started) return; started = true;
       var base = location.href.replace(/[^/]*([?#].*)?$/, '');
-      import('./shelf3d.js').then(function (m) { return m.mount(stage, base); })
-        .then(function (api) { window.SJ.shelf = api; })
+      import('./shelf3d.js').then(function (m) { return life.dead ? null : m.mount(stage, base); })
+        .then(function (api) { if (!api) return; if (life.dead) { api.destroy(); return; } window.SJ.shelf = api; life.add(function () { api.destroy(); window.SJ.shelf = null; }); })
         .catch(function (e) { console.warn('shelf', e); sec.classList.add('no-3d'); });
     }
     if (!('IntersectionObserver' in window)) return start();
-    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '150% 0px' });
+    var io = L.io(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '150% 0px' });
     io.observe(sec);
   }
 
@@ -243,7 +245,7 @@
       var cs = getComputedStyle(mark), avail = mark.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       mark.style.fontSize = (10 * avail / span.getBoundingClientRect().width * (innerWidth < 640 ? .92 : .76)).toFixed(2) + 'px';
     }
-    fit(); addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
+    fit(); L.on(window, 'resize', fit); if (document.fonts) document.fonts.ready.then(function () { if (!L.dead) fit(); });
     var head = document.querySelector('.intro-head'), scrl = document.querySelector('.hero .scrl'), nav = document.querySelector('.nav');
     function check() {
       // The colour fades out gradually while the intro line rises from the bottom
@@ -258,13 +260,13 @@
       if (nav && mark) nav.classList.toggle('show-mark', mark.getBoundingClientRect().bottom < 70);
     }
     check();
-    if (window.SJ.lenis) window.SJ.lenis.on('scroll', check); else addEventListener('scroll', check, { passive: true });
-    addEventListener('resize', check);
+    L.scroll(check);
+    L.on(window, 'resize', check);
+    L.add(function () { document.body.classList.remove('rays-on'); document.documentElement.style.removeProperty('--rp'); });
   }
 
-  function init() {
+  (window.SJQ = window.SJQ || []).push(['home', function (life) {
+    L = life;
     hero(); work(); results(); process(); shelf(); puzzle();
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-  }
-  if (window.SJ && window.SJ.ready) init(); else document.addEventListener('sj:ready', init);
+  }]);
 })();
