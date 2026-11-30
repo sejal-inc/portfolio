@@ -148,7 +148,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .lb-role,
 .lb-card span,
 .lb-count,
-.yard-mid,
 .shelf-cap span,
 .shelf-list li,
 .res-card p,
@@ -199,7 +198,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Focus · Stat (Gloock) */
 .work-stats dt { font-family: var(--accent); font-size: var(--t-h3); font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
 /* Focus · Big number (Gloock) */
-.res-card > b { font-family: var(--accent); font-size: clamp(38px, 3.6vw, 58px); font-weight: 400; line-height: .9; letter-spacing: -0.03em; }
+.res-card > b { font-family: var(--accent); font-size: clamp(48px, 4.6vw, 76px); font-weight: 400; line-height: .9; letter-spacing: -0.03em; }
 /* Focus · Number (Gloock) */
 .p-results b { font-family: var(--accent); font-size: var(--t-h2); font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
 /* Focus · Subheading (Gloock): names of things */
@@ -420,8 +419,9 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
 .res-card:hover { background: var(--cream-2); }
 .res-card .label { color: var(--ink-soft); }
 .res-card > b { align-self: flex-start; white-space: nowrap; }
-.res-card h3 { margin: auto 0 var(--s2); }
-.res-card p { margin: 0; color: var(--ink-soft); }
+.res-card h3 { margin: auto 0 var(--s2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* every note takes exactly three lines, so the headings above them sit level */
+.res-card p { margin: 0; color: var(--ink-soft); height: 4.5em; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 
 /* ---------------------------------------------------------------- Process (after Morer) */
 .process { text-align: center; align-items: center; }
@@ -469,7 +469,7 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
    Dark pieces over a plain page with one random piece missing. Scrolling slides
    the pink piece in from the bottom right; it turns black as it fits, then the
    puzzle unfurls from the centre out to the corners to show the line. */
-.puzzle { position: relative; height: 260svh; }
+.puzzle { position: relative; height: 360svh; }
 .puzzle-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; background: var(--paper); color: var(--ink); }
 .puzzle-line { position: relative; z-index: 1; text-align: center; padding: 0 var(--gutter); display: grid; justify-items: center; gap: var(--s6); }
 .puzzle-line p { margin: 0 auto; max-width: 15ch; text-wrap: balance; }
@@ -653,6 +653,7 @@ html.pt-in .page { opacity: 0; filter: blur(10px); transform: translateY(24px); 
   .brand-tiles { --g: var(--s2); --h: 64svh; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); width: 100%; }
   .brand-tile { padding: var(--s3); border-radius: var(--r-sm); }
   .brand-tile span { display: none; }
+  .res-card h3 { white-space: normal; }
   .res-card { width: 72vw; max-width: 300px; height: 52svh; max-height: 400px; padding: var(--s5); }
   .proc-tabs { gap: var(--s2) var(--s4); margin-bottom: var(--s6); }
   .proc-tab { font-size: var(--t-body); }
@@ -709,24 +710,24 @@ body[data-page="about"] .a2 { background: url(../img/about/shoot.jpg) center / c
    A loose row of projects in mixed sizes (after Isabel Moranta's showreel row).
    Click one: the picture grows into a lightbox holding a four-image grid with
    rounded outer corners and hairline gaps (after Lazy Eight's grids). */
-.yard { min-height: 100svh; display: grid; align-items: center; padding: var(--s9) var(--gutter); }
-.yard-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s7) var(--s6); max-width: 1500px; margin: 0 auto; }
-.yard-tile { position: relative; flex: none; padding: 0; border-radius: var(--r-md); overflow: hidden; background: var(--cream-2); cursor: pointer; transition: transform .7s var(--ease-out), opacity .5s var(--ease), filter .5s var(--ease); }
+.yard { display: grid; align-items: center; padding: var(--s7) var(--gutter) var(--s9); }
+.yard-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: var(--s5) var(--s4); width: min(100%, 1080px, 118svh); margin: 0 auto; }
+.yard-tile { position: relative; padding: 0; width: 100%; border-radius: var(--r-md); overflow: hidden; background: var(--cream-2); cursor: pointer; transition: transform .7s var(--ease-out), opacity .5s var(--ease), filter .5s var(--ease); }
 .yard-tile .media { position: absolute; inset: 0; }
-.yard-tile.t1 { width: clamp(120px, 12vw, 200px); aspect-ratio: 4 / 5; align-self: flex-start; }
-.yard-tile.t2 { width: clamp(110px, 10vw, 170px); aspect-ratio: 1; align-self: flex-end; }
-.yard-tile.t3 { width: clamp(140px, 15vw, 250px); aspect-ratio: 4 / 5; }
-.yard-tile.t4 { width: clamp(110px, 10.5vw, 180px); aspect-ratio: 3 / 4; align-self: flex-start; }
-.yard-tile.t5 { width: clamp(130px, 13vw, 220px); aspect-ratio: 1; align-self: flex-end; }
-.yard-tile.t6 { width: clamp(110px, 10vw, 170px); aspect-ratio: 4 / 5; }
-.yard-tile.t7 { width: clamp(130px, 13vw, 220px); aspect-ratio: 4 / 5; align-self: flex-start; }
-.yard-tile.t8 { width: clamp(120px, 11.5vw, 200px); aspect-ratio: 3 / 4; align-self: flex-end; }
+/* structured, with a little play: four even columns, tiles vary in shape and
+   sit a touch high or low, alternating so the rows still read as rows */
+.yard-tile.t1 { aspect-ratio: 4 / 5; }
+.yard-tile.t2 { aspect-ratio: 1; width: 86%; justify-self: center; align-self: end; }
+.yard-tile.t3 { aspect-ratio: 4 / 5; }
+.yard-tile.t4 { aspect-ratio: 1; width: 86%; justify-self: center; align-self: start; }
+.yard-tile.t5 { aspect-ratio: 1; width: 86%; justify-self: center; align-self: start; }
+.yard-tile.t6 { aspect-ratio: 4 / 5; }
+.yard-tile.t7 { aspect-ratio: 1; width: 86%; justify-self: center; align-self: end; }
+.yard-tile.t8 { aspect-ratio: 4 / 5; }
 .yard-row:hover .yard-tile:not(:hover) { opacity: .55; filter: saturate(.7); }
-.yard-tile:hover { transform: translateY(-6px) scale(1.03); }
+.yard-tile:hover { transform: scale(1.02); }
 .yard-cap { position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s3); display: flex; justify-content: space-between; gap: var(--s2); color: #fff; mix-blend-mode: difference; opacity: 0; transition: opacity .4s var(--ease); }
 .yard-tile:hover .yard-cap, .yard-tile:focus-visible .yard-cap { opacity: 1; }
-.yard-mid { flex-basis: 100%; margin: 0; text-align: center; color: var(--ink-soft); }
-@media (min-width: 1100px) { .yard-mid { flex-basis: auto; padding: 0 var(--s5); } }
 .index-row { width: 100%; text-align: left; cursor: pointer; }
 
 .lb { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; }
@@ -745,14 +746,11 @@ body[data-page="about"] .a2 { background: url(../img/about/shoot.jpg) center / c
 .lb-ctrl { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
 .lb-count { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .lb-close { position: fixed; top: var(--s4); right: var(--gutter); z-index: 2; }
-.lb-fly { position: fixed; z-index: 95; overflow: hidden; pointer-events: none; will-change: transform; }
-.lb-fly img, .lb-fly video { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 900px) {
   .lb-body { --side: min(92vw, 62svh); grid-template-columns: 1fr; align-items: start; gap: var(--s5); overflow-y: auto; padding-top: calc(var(--s9) + var(--s3)); }
   .lb-grid { margin: 0 auto; }
   .yard { padding-top: var(--s7); }
-  .yard-row { gap: var(--s4); }
-  .yard-tile.t1, .yard-tile.t2, .yard-tile.t3, .yard-tile.t4, .yard-tile.t5, .yard-tile.t6, .yard-tile.t7, .yard-tile.t8 { width: calc(50% - var(--s4) / 2); max-width: 260px; align-self: auto; }
+  .yard-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); width: 100%; }
   .yard-cap { opacity: 1; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; }
   .yard-cap span:last-child { opacity: .75; }
 }

@@ -516,6 +516,7 @@
         var doc = new DOMParser().parseFromString(res[0], 'text/html'), next = doc.querySelector('.page');
         if (!next) throw 'no page';
         var need = [].map.call(doc.querySelectorAll('script[src]'), function (sc) { return sc.getAttribute('src'); }).filter(function (src) { return !loaded[src]; });
+        saveSpot();                                       // remember where you were, for Back
         unmount();
         store.sset('entered', '1');                       // no loader once you're in
         return need.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve()).then(function () {
@@ -529,8 +530,10 @@
           if (push) history.pushState({ sj: 1 }, '', href);
           var hash = new URL(href, location.href).hash.slice(1);
           if (window.SJ.lenis) window.SJ.lenis.scrollTo(0, { immediate: true, force: true }); scrollTo(0, 0);
+          here = spotKey(href);
           mount(false);
           if (window.SJ.lenis) window.SJ.lenis.resize();
+          if (!push && !hash) restoreSpot();               // Back / Forward: land where you left it
           busy = false;
           if (reduced) root.classList.remove('pt-in'); else requestAnimationFrame(function () { requestAnimationFrame(reveal); });
           if (hash) setTimeout(function () { window.SJ.scrollToId(hash, false); }, 900);
@@ -610,8 +613,8 @@
     function glide(target) {
       gliding = true;
       var done = function () { gliding = false; cool = true; last = scrollY; };
-      if (window.SJ.lenis) window.SJ.lenis.scrollTo(target, { duration: .75, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: done, force: true });
-      else { scrollTo({ top: target, behavior: 'smooth' }); setTimeout(done, 750); }
+      if (window.SJ.lenis) window.SJ.lenis.scrollTo(target, { duration: 1.05, easing: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }, onComplete: done, force: true });
+      else { scrollTo({ top: target, behavior: 'smooth' }); setTimeout(done, 1050); }
     }
     // Wheel: each gesture inside a snap zone goes straight to the next clean
     // edge (one gesture, one screen). The tail of a trackpad flick is ignored.
@@ -728,5 +731,28 @@
     evs.forEach(function (n) { addEventListener(n, nudge, { capture: true, passive: true }); });
   }
 
+  /* ---------------- Back returns you to where you were
+     Each page's scroll position is kept for the session. Pressing Back (or
+     Forward) lands on the same spot; following a link starts at the top. */
+  var spots = {}, here = spotKey(location.href);
+  try { spots = JSON.parse(store.sget('spots') || '{}') || {}; } catch (e) { spots = {}; }
+  function spotKey(u) { return new URL(u, location.href).pathname.replace(/index\.html$/, ''); }
+  function saveSpot() {
+    spots[here] = Math.round(window.SJ.lenis ? window.SJ.lenis.animatedScroll : scrollY);
+    store.sset('spots', JSON.stringify(spots));
+  }
+  function restoreSpot() {
+    var y = spots[here]; if (!y) return;
+    var apply = function () {
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+      if (window.SJ.lenis) window.SJ.lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+    };
+    requestAnimationFrame(function () { requestAnimationFrame(apply); });
+  }
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  addEventListener('pagehide', saveSpot);
+
   mount(true);
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'back_forward' && !location.hash) restoreSpot();
 })();

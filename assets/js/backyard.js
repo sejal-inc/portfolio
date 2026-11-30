@@ -23,7 +23,6 @@
     var card = lb.querySelector('.lb-card'), meta = lb.querySelector('.lb-meta'), title = lb.querySelector('.lb-title'), role = lb.querySelector('.lb-role'), count = lb.querySelector('.lb-count');
     var tiles = [].slice.call(document.querySelectorAll('.yard-tile'));
     var cur = -1, from = null, busy = false, byKey = false, gs = window.gsap, reduced = window.SJ.reduced;
-    var ease = 'power3.inOut';
 
     function fill(i) {
       var p = PROJECTS[i];
@@ -34,42 +33,23 @@
     }
     function lock(on) { document.body.style.overflow = on ? 'hidden' : ''; if (window.SJ.lenis) window.SJ.lenis[on ? 'stop' : 'start'](); }
 
-    // a copy of the clicked picture flies between the tile and the first grid cell
-    function fly(a, b, src, radiusA, radiusB, done) {
-      var f = document.createElement('div'); f.className = 'lb-fly';
-      f.innerHTML = '<img alt="" src="' + src + '">';
-      document.body.appendChild(f);
-      gs.set(f, { left: a.left, top: a.top, width: a.width, height: a.height, borderRadius: radiusA });
-      gs.to(f, { left: b.left, top: b.top, width: b.width, height: b.height, borderRadius: radiusB, duration: .85, ease: ease, onComplete: function () { done(f); } });
-    }
+    // open and close are a plain fade of the whole lightbox: nothing slides or flies
     function open(i, el) {
-      if (busy) return; busy = true; cur = i; from = el && el.classList.contains('yard-tile') ? el : tiles[i];
+      if (busy) return; cur = i; from = el && el.classList.contains('yard-tile') ? el : tiles[i];
       fill(i); lb.hidden = false; lock(true);
       if (window.SJ.sound) window.SJ.sound.tick(true);
-      if (!gs || reduced) { busy = false; lb.querySelector('.lb-close').focus(); return; }
-      var info = lb.querySelectorAll('.lb-info > *, .lb-close');
-      gs.set(cells, { opacity: 0 }); gs.set(info, { opacity: 0, y: 16 }); gs.set(grid, { boxShadow: 'none' });
-      gs.fromTo(lb.querySelector('.lb-bg'), { opacity: 0 }, { opacity: 1, duration: .6, ease: 'power2.out' });
-      var a = from.getBoundingClientRect(), b = cells[0].getBoundingClientRect();
-      fly(a, b, imgs[0].src, 20, '28px 0 0 0', function (f) {
-        gs.set(cells[0], { opacity: 1 }); f.remove();
-        gs.to(cells.slice(1), { opacity: 1, duration: .6, stagger: .08, ease: 'power2.out' });
-        gs.to(grid, { boxShadow: '0 40px 90px -40px rgba(29, 27, 28, .35)', duration: .6 });
-        gs.to(info, { opacity: 1, y: 0, duration: .6, stagger: .05, ease: 'power3.out', onComplete: function () { busy = false; } });
-        lb.querySelector('.lb-close').focus({ preventScroll: true });
-      });
+      lb.querySelector('.lb-close').focus({ preventScroll: true });
+      if (!gs || reduced) return;
+      busy = true;
+      gs.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power2.out', onComplete: function () { busy = false; } });
     }
     function close() {
-      if (busy || cur < 0) return; busy = true;
+      if (busy || cur < 0) return;
       var home = tiles[cur] || from;
-      if (!gs || reduced) { lb.hidden = true; lock(false); busy = false; cur = -1; return; }
-      var info = lb.querySelectorAll('.lb-info > *, .lb-close');
-      gs.to(info, { opacity: 0, duration: .25 });
-      gs.to(cells.slice(1), { opacity: 0, duration: .3 });
-      var a = cells[0].getBoundingClientRect(), b = home.getBoundingClientRect();
-      gs.set(cells[0], { opacity: 0 });
-      fly(a, b, imgs[0].src, '28px 0 0 0', 20, function (f) { f.remove(); });
-      gs.to(lb.querySelector('.lb-bg'), { opacity: 0, duration: .7, delay: .2, ease: 'power2.inOut', onComplete: function () { lb.hidden = true; lock(false); busy = false; cur = -1; if (byKey) home.focus({ preventScroll: true }); } });
+      function done() { lb.hidden = true; gs && gs.set(lb, { clearProps: 'opacity' }); lock(false); busy = false; cur = -1; if (byKey) home.focus({ preventScroll: true }); }
+      if (!gs || reduced) { done(); return; }
+      busy = true;
+      gs.to(lb, { opacity: 0, duration: .35, ease: 'power2.inOut', onComplete: done });
     }
     function step(d) {
       if (busy || cur < 0) return;
@@ -77,9 +57,10 @@
       if (window.SJ.sound) window.SJ.sound.tick(true);
       if (!gs || reduced) { fill(n); return; }
       busy = true;
-      gs.to(cells.concat([title, role, meta]), { opacity: 0, x: -12 * d, duration: .3, stagger: .03, ease: 'power2.in', onComplete: function () {
+      var parts = [grid, title, role, meta];
+      gs.to(parts, { opacity: 0, duration: .25, ease: 'power2.in', onComplete: function () {
         fill(n);
-        gs.fromTo(cells.concat([title, role, meta]), { opacity: 0, x: 12 * d }, { opacity: 1, x: 0, duration: .5, stagger: .04, ease: 'power3.out', onComplete: function () { busy = false; } });
+        gs.to(parts, { opacity: 1, duration: .4, ease: 'power2.out', onComplete: function () { busy = false; } });
       } });
     }
     document.querySelectorAll('[data-open]').forEach(function (el) {

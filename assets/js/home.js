@@ -193,7 +193,7 @@
     var state = { u: 0 }, lastSpark = 0, entered = false;
     var entry = gsap.timeline({ paused: true, onStart: function () { stage.classList.add('is-arriving'); } });
     entry.set(dropW, { opacity: 1 })
-      .fromTo(state, { u: 0 }, { u: 1, duration: 1.7, ease: 'power2.inOut', onUpdate: function () {
+      .fromTo(state, { u: 0 }, { u: 1, duration: 2.1, ease: 'power2.inOut', onUpdate: function () {
         var u = state.u, p = at(u), tilt = (1 - u) * Math.sin(u * Math.PI * 4) * 22;
         gsap.set(dropM, { x: p[0], y: p[1], rotation: tilt + (1 - u) * 18, scale: 1.18 - .1 * u });
         var now = performance.now();
@@ -211,7 +211,7 @@
 
     /* 3. Scrolling on unfurls it from the centre: the middle pieces open together
           and every piece flies out towards the nearest corner. */
-    var tl = gsap.timeline({ scrollTrigger: { trigger: '.puzzle', start: 'top top', end: 'bottom bottom', scrub: 1,
+    var tl = gsap.timeline({ scrollTrigger: { trigger: '.puzzle', start: 'top top', end: 'bottom bottom', scrub: 1.6,
       onUpdate: function (st) {
         stage.toggleAttribute('data-dark', st.progress < .72);
         if (st.progress > .02 && !entered) { entered = true; entry.play(0); }

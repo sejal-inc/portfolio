@@ -102,8 +102,8 @@ a picture.
 
 **Motion**: `--ease` cubic-bezier(.2,.8,.2,1) for fades and colour · `--ease-out`
 cubic-bezier(.16,1,.3,1) for anything moving into place · GSAP power3.inOut for the
-page sheet, snap and lightbox · power3.out for case panel contents. Durations: hover
-0.3s · UI 0.45s · snap 0.75s · arriving 1s · charts 1.2s · page sheet 1.4–1.6s.
+page sheet and snap · power3.out for case panel contents. Durations: hover
+0.3s · UI 0.45s · snap 1.05s · arriving 1s · charts 1.2s · page sheet 1.4–1.6s.
 
 ## 4. Components
 
@@ -140,6 +140,7 @@ page sheet, snap and lightbox · power3.out for case panel contents. Durations: 
   and closing panels stay centred.
 - **Backyard**: a showreel-style grid of tiles (after Isabel Moranta); a tile opens
   a lightbox with a 2×2 grid of four images (after Lazy Eight), name in Gloock.
+  It opens and closes with a plain fade; nothing flies or slides in.
 - **Page transition**: a light, curved sheet with a faint blurred glow (after
   Supersolid); the new page settles in from a soft blur.
 - **Music**: one loop for home, about and backyard; a slower, drum-free version for
