@@ -222,17 +222,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pill {
   display: inline-flex; align-items: center; gap: var(--s2); height: 40px; padding: 0 var(--s4);
   border-radius: var(--r-pill); white-space: nowrap;
-  background: rgba(247, 245, 240, .55); color: var(--ink);
-  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(247, 245, 240, .82); color: var(--ink);
+  -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
   box-shadow: var(--sh-hair);
   transition: background-color .35s var(--ease), color .35s var(--ease), box-shadow .35s var(--ease);
 }
-.pill:hover { background: rgba(239, 236, 229, .9); }
+.pill:hover { background: var(--cream-2); box-shadow: inset 0 0 0 1px rgba(18, 16, 17, .1); }
 .pill[aria-current="page"], .pill.is-active { background: var(--ink); color: var(--on-dark); box-shadow: none; }
 .pill.round { width: 40px; padding: 0; justify-content: center; }
-.nav.on-dark .pill { background: rgba(247, 245, 240, .1); color: var(--on-dark); box-shadow: inset 0 0 0 1px var(--line-dark); }
-.nav.on-dark .pill:hover { background: rgba(247, 245, 240, .2); }
-.nav.on-dark .pill[aria-current="page"] { background: var(--on-dark); color: var(--ink); }
+.nav.on-dark .pill { background: rgba(29, 27, 28, .55); color: var(--on-dark); box-shadow: inset 0 0 0 1px var(--line-dark); }   /* a dark frosted chip: readable on any picture */
+.nav.on-dark .pill:hover { background: rgba(247, 245, 240, .78); color: var(--ink); box-shadow: none; }
+.nav.on-dark .pill[aria-current="page"] { background: var(--on-dark); color: var(--ink); box-shadow: none; }
+.nav.on-dark :focus-visible { outline-color: var(--on-dark); }
 
 /* ---------------------------------------------------------------- The button (the only one)
    An ink pill. A pink circle with an arrow leads the words; on hover it slides
@@ -291,7 +292,7 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 .nav.on-dark .nav-mark { color: var(--on-dark); }
 /* a soft blurred band at the top so nothing ever runs into the pills */
 .nav-veil { position: fixed; left: 0; right: 0; top: 0; height: 150px; z-index: 59; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);   /* pure blur, no tint */
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);   /* pure blur, no tint */
   -webkit-mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, .6) 60%, transparent); mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, .6) 60%, transparent); }
 .nav-veil.is-on { opacity: 1; }
 @media (max-width: 900px) {
@@ -525,7 +526,6 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
 /* Selected work page: each project is one full screen, the same design as the
    homepage stage without the timer; the page snaps from one to the next */
 .work--page .work-count { color: var(--on-dark-soft); font-variant-numeric: tabular-nums; }
-.more-sec { display: grid; justify-items: center; }
 .page-head .lead { max-width: 56ch; margin-top: var(--s5); color: var(--ink-soft); text-wrap: balance; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); align-items: end; margin-top: var(--s8); }
 .wcard { display: grid; gap: var(--s3); }
@@ -843,3 +843,15 @@ body[data-page="about"] .a2 { background: url(../img/about/shoot.jpg) center / c
 }
 
 @media (prefers-reduced-motion: reduce) { .lb-f { animation: none; translate: none; } }
+
+/* Selected work → Backyard: a drifting row of Backyard pictures under a section
+   title; the whole band is one link (no second button beside Say hi) */
+.yard-teaser { display: grid; gap: var(--title-gap); justify-items: center; align-content: center; min-height: 100svh; padding: var(--sec-top) 0 var(--sec-bottom); color: inherit; text-decoration: none; }
+.yard-teaser .sec-title { margin: 0; padding: 0 var(--gutter); }
+.yard-teaser:hover .accent { color: var(--pink); }
+.yt-strip { display: block; width: 100%; overflow: hidden; }
+.yt-row { display: flex; gap: var(--s4); width: max-content; animation: yt-drift 60s linear infinite; }
+.yt-row img { flex: none; height: clamp(170px, 30svh, 300px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-sm); background: var(--cream-2); transition: opacity .5s var(--ease); }
+.yard-teaser:hover .yt-row { animation-play-state: paused; }
+@keyframes yt-drift { to { transform: translateX(calc(-50% - var(--s4) / 2)); } }
+@media (prefers-reduced-motion: reduce) { .yt-row { animation: none; } }

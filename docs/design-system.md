@@ -92,8 +92,11 @@ their own font, size, weight, line height or tracking)
   gothic (UnifrakturMaguntia). The pairing follows the reference sites: a quiet
   workhorse sans plus one distinctive face used sparingly.
 
-**Shape**: `--r-sm` 12 (small boxes) · `--r-md` 20 (cards, tiles, images) ·
-`--r-lg` 28 (large panels) · `--r-pill` 999.
+**Shape** (the corner follows the content): `--r-sm` 8 for pictures, video and
+mockups · `--r-md` 16 for small boxes of text or a logo (stat tiles, chart blocks,
+the glass meta card, brand tiles) · `--r-lg` 28 for big text-only cards and big
+surfaces (What the work moved cards, the page edge over the footer) · `--r-pill` 999
+for buttons, pills and bars.
 
 **Depth** (three shadows only, all soft and warm): `--sh-hair` an inset 1px edge for
 pills · `--sh-lift` 0 40 90 −40 at 35% ink, for things that float (the page over the
@@ -112,6 +115,9 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   (nav), default 52px, `.btn--xl` 80–128px (Say hi, turns pink on hover).
   `.btn--light` on dark surfaces. `.btn.is-soon` for things not ready.
 - **Pill** (`.pill`): glass navigation and filter chips only, never a call to action.
+  On light pages: cream glass at 82%, hover cream-2, current page ink. Over pictures
+  and dark areas: a dark frosted chip (ink at 55%) with cream text, hover cream at
+  78%, current page solid cream, so the nav reads on any image.
 - **Icon button** (`.icon-btn`): 48px circle for arrows.
 - **Section** (`.sec`, `.sec--full`): same top and bottom space everywhere; `--full`
   makes it one screen tall with content centred. Titles (`.sec-title`) are always
@@ -144,9 +150,13 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   and closing panels stay centred.
 - **Backyard**: an even four-column grid of tiles with a little play in size and
   height. A tile opens a full-screen lightbox after Clay Boan's Boanyard: the name
-  large and centred at the bottom in Gloock, four pictures floating above it, the
+  centred at the bottom in Focus · Title, 3 to 6 pictures scattered around it in an
+  arrangement made for that number, floating gently, the
   page behind blurred under a soft colour per brand (`TINT` in backyard.js; use
   cream-2 for neutral). Opening, closing and stepping are plain fades.
+- **Selected work → Backyard**: no second button. A full-screen band with a
+  section title and a drifting row of Backyard pictures is itself the link (the
+  cursor says "Visit the Backyard"), so Say hi is the only button on screen.
 - **Page transition**: a light, curved sheet with a faint blurred glow (after
   Supersolid); the new page settles in from a soft blur.
 - **Music**: one loop for home, about and backyard; a slower, drum-free version for
