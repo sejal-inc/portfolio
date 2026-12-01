@@ -12,7 +12,9 @@
       var tween = gsap.to(track, {
         x: function () { return -dist(); }, ease: 'none',
         scrollTrigger: {
-          trigger: hs, start: 'top top', end: function () { return '+=' + dist(); },
+          // the story starts at the very top of the page: a fixed start, so the page's
+          // own fade-in (which shifts and blurs it for a moment) can't move it
+          trigger: hs, start: 0, end: function () { return '+=' + dist(); },
           pin: true, scrub: reduced ? true : 1, invalidateOnRefresh: true,
           onUpdate: function (s) { if (bar) bar.style.setProperty('--p', s.progress.toFixed(4)); },
           onToggle: function (s) { if (bar) bar.style.opacity = s.isActive ? 1 : 0; }

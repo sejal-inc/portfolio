@@ -423,6 +423,8 @@
         sheet.setAttribute('d', 'M0 -5 L100 -5 L100 ' + y + ' Q50 ' + (y + c) + ' 0 ' + y + ' Z');
         rim.setAttribute('d', 'M100 ' + y + ' Q50 ' + (y + c) + ' 0 ' + y);
       }, function () { wrap.classList.remove('is-on'); });
+      // once the page has settled (no shift, no blur), measure everything again
+      setTimeout(function () { if (window.ScrollTrigger) ScrollTrigger.refresh(); }, 1150);
     }
     if (root.classList.contains('pt-in')) {
       try { sessionStorage.removeItem('sj.pt'); } catch (e) {}
