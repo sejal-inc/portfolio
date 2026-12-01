@@ -113,7 +113,10 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 - **Button** (`.btn`, the only one): ink pill; a pink circle with an arrow sits at
   the start and slides to the end on hover (after Morer). Sizes: `.btn--sm` 40px
   (nav), default 52px, `.btn--xl` 80–128px (Say hi, turns pink on hover).
-  `.btn--light` on dark surfaces. `.btn.is-soon` for things not ready.
+  `.btn--light` on dark surfaces.
+- **Not out yet** (`.soon-tag`): never a button. A smaller status tag with no fill, a
+  thin dashed outline and a clock icon instead of the arrow, in Small type; nothing
+  to click and no hover. Used for case studies that are not published yet.
 - **Pill** (`.pill`): glass navigation and filter chips only, never a call to action.
   On light pages: cream glass at 82%, hover cream-2, current page ink. Over pictures
   and dark areas: a dark frosted chip (ink at 55%) with cream text, hover cream at
