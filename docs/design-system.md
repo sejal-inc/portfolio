@@ -190,14 +190,13 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 
 ## Music
 
-A track made for the site (`tools/music.py`, rendered offline, about 1.2 MB per
-stem, loaded only when sound is turned on). Roughly 60% Peter Cat Recording Co.
-(jazzy extended chords with the old-Bollywood minor-iv turn, lazy bossa swing, a
-muted trumpet, vinyl crackle) and 40% Tame Impala (phaser-swept wide pads, a
-melodic round bass, soft saturated 70s drums, a gliding synth lead, tape wobble).
-92 bpm, F major, an 83-second seamless loop in four passes: bossa, trumpet, a
-Tame Impala lift with toms, and a drift back. Two stems play in step: the bed
-(chords, pad, organ, bass) everywhere, and the groove (drums, trumpet, lead),
-which fades out over 2.5s on Selected work and case studies for reading. The
-loader itself is always silent: "Click to enable sound" turns music on, and it
-begins only once the loader has fully gone.
+One calm piece on a single loop, made to read through (`tools/music.py`, rendered
+offline, about 1.4 MB for both stems, loaded only when sound is turned on). Warm,
+consonant chords with Peter Cat Recording Co.'s gentle nostalgic turn (Fmaj9, Am7,
+Bbmaj7, Bbm6), a laid-back swing at 84 bpm, and Tame Impala's colour kept subtle:
+a softly phased pad, a round melodic bass, quiet drums and a touch of tape. No
+trumpet, no sections, no lead line. A 46-second seamless loop in two stems that
+play in step: the bed (Rhodes, pad, bass) everywhere, and soft drums, which fade
+out on Selected work and case studies. The loader is silent; "Click to enable
+sound" starts the music as the loader finishes fading (0.85s), fading in over
+1.2s. The nav's sound button fades in over 1.5s.

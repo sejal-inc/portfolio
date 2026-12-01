@@ -67,7 +67,7 @@
      swap in place, the music never restarts between pages. */
   var Sound = {
     on: false, ctx: null, master: null, groove: null, loading: null, started: false,
-    PRE: 1, LOOP: 3681391 / 44100,          // one second of pre-roll, then the exact loop
+    PRE: 1, LOOP: 2016000 / 44100,          // one second of pre-roll, then the exact loop
     mood: /^(case|work)$/.test(document.body.getAttribute('data-page') || '') ? 'read' : 'main',
     init: function () {
       if (this.ctx) return this.ctx;
@@ -116,7 +116,7 @@
       if (v) {
         if (!this.init()) return;
         this.ctx.resume();                     // unlock audio inside the click itself (browsers need that)
-        var self = this, go = function () { if (!self.on) return; self.start(); self.fade(.6, 3); };
+        var self = this, go = function () { if (!self.on) return; self.start(); self.fade(.6, wait ? 1.2 : 1.5); };
         if (wait) { this.load(); setTimeout(go, wait); } else go();   // wait: let the loader finish first
       } else if (this.ctx) {
         this.fade(0, .6);
@@ -374,6 +374,7 @@
       scrambleTo(status, '( LOADED )');
       setTimeout(function () {
         ready = true; el.classList.add('is-ready'); el.querySelector('.loader-go').focus({ preventScroll: true });
+        if (Sound.init()) Sound.load();    // fetch the music quietly now (nothing plays), so it can start the moment the loader fades
         words.forEach(function (w, i) { setTimeout(function () { w[0].textContent = w[1].replace(/\S/g, ' '); scrambleTo(w[0], w[1], 26); }, i * 70); });
       }, 900);
     }
@@ -382,7 +383,7 @@
     function enter(sound) {
       if (!ready || entering) return;
       entering = true;
-      Sound.setOn(sound, 1700);         // music begins only once the loader has fully gone
+      Sound.setOn(sound, 850);          // the loader has faded out by now: music comes in with the hero
       store.sset('entered', '1');
       el.classList.add('is-entering');
       body.style.overflow = ''; if (window.SJ.lenis) window.SJ.lenis.start();
