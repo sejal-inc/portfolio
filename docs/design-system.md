@@ -183,3 +183,16 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 
 - Real case study images and videos arrive (check text space on the left of each).
 - Real photos replace the placeholder art (case study images, About photos).
+
+## Music
+
+A track made for the site (`tools/music.py`, rendered offline, about 1.2 MB per
+stem, loaded only when sound is turned on). Roughly 60% Peter Cat Recording Co.
+(jazzy extended chords with the old-Bollywood minor-iv turn, lazy bossa swing, a
+muted trumpet, vinyl crackle) and 40% Tame Impala (phaser-swept wide pads, a
+melodic round bass, soft saturated 70s drums, a gliding synth lead, tape wobble).
+92 bpm, F major, an 83-second seamless loop in four passes: bossa, trumpet, a
+Tame Impala lift with toms, and a drift back. Two stems play in step: the bed
+(chords, pad, organ, bass) everywhere, and the groove (drums, trumpet, lead),
+which fades out over 2.5s on Selected work and case studies for reading. The
+loader is silent; only the nav's sound button starts music.

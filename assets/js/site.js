@@ -60,123 +60,51 @@
 
 
   /* ------------------------------------------------------------------ Sound
-     A soft generative pad and tiny interface ticks, made in the browser:
-     no audio files to download. */
+     Background music: a track made for the site (tools/music.py), in two stems
+     that loop together. "bed" (chords, pad, bass) plays everywhere; "groove"
+     (drums, trumpet, synth lead) fades out on reading pages and back in
+     elsewhere. The files load only when someone turns sound on, and since pages
+     swap in place, the music never restarts between pages. */
   var Sound = {
-    on: false, ctx: null, master: null, padTimer: null,
+    on: false, ctx: null, master: null, groove: null, loading: null, started: false,
+    PRE: 1, LOOP: 3681391 / 44100,          // one second of pre-roll, then the exact loop
+    mood: /^(case|work)$/.test(document.body.getAttribute('data-page') || '') ? 'read' : 'main',
     init: function () {
       if (this.ctx) return this.ctx;
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       var c = this.ctx = new AC();
-      this.master = c.createGain(); this.master.gain.value = 0;
-      /* Gentle glue, then a hard safety limit well below full scale, so stacked
-         chords and echoes can never clip (clipping is heard as crackle). */
-      var comp = c.createDynamicsCompressor();
-      comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = .02; comp.release.value = .3;
-      var out = c.createGain(); out.gain.value = .6;
-      this.master.connect(comp).connect(out).connect(c.destination);
-      var d = c.createDelay(1.5); d.delayTime.value = .42;
-      var fb = c.createGain(); fb.gain.value = .3;
-      var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000;
-      d.connect(fb).connect(lp).connect(d); d.connect(this.master);
-      this.delay = d;
+      this.master = c.createGain(); this.master.gain.value = 0; this.master.connect(c.destination);
+      this.bedGain = c.createGain(); this.bedGain.connect(this.master);
+      this.groove = c.createGain(); this.groove.gain.value = this.mood === 'read' ? 0 : 1; this.groove.connect(this.master);
       return c;
     },
-    /* A slow, warm loop at 84 bpm: electric-piano chords (FM synthesis),
-       a soft low bass, a quiet heartbeat kick, a swung shaker and the odd bell
-       note. Generated live, so there is no file to download. Every sound starts
-       and ends on a short fade: an instant jump in level is heard as a click. */
-    noiseBuf: function () {
-      if (this._nb) return this._nb;
-      var c = this.ctx, b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0);
-      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      return (this._nb = b);
+    load: function () {
+      if (this.loading) return this.loading;
+      var c = this.ctx;
+      function decode(buf) { return new Promise(function (ok, no) { var p = c.decodeAudioData(buf, ok, no); if (p && p.then) p.then(ok, no); }); }
+      return (this.loading = Promise.all(['bed', 'groove'].map(function (n) {
+        return fetch('assets/audio/' + n + '.m4a').then(function (r) { return r.arrayBuffer(); }).then(decode);
+      })));
     },
-    env: function (g, t, peak, attack, len) {
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(peak, t + attack);
-      g.gain.setTargetAtTime(0, t + attack, len / 5);      // smooth decay that really reaches silence
+    start: function () {
+      var self = this;
+      this.load().then(function (bufs) {
+        if (self.started) return;
+        self.started = true;
+        var t = self.ctx.currentTime + .1;
+        [self.bedGain, self.groove].forEach(function (dest, i) {
+          var src = self.ctx.createBufferSource();
+          src.buffer = bufs[i]; src.loop = true; src.loopStart = self.PRE; src.loopEnd = self.PRE + self.LOOP;
+          src.connect(dest); src.start(t, self.PRE);          // both stems from the same moment: always in step
+        });
+      }).catch(function () { self.loading = null; });
     },
-    epiano: function (f, t, vol, len) {
-      var c = this.ctx, car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain(), lp = c.createBiquadFilter();
-      car.frequency.value = f; mod.frequency.value = f; car.detune.value = (Math.random() - .5) * 8;
-      mg.gain.setValueAtTime(f * 1.1, t); mg.gain.setTargetAtTime(f * .12, t, .18);
-      lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = .5;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015);
-      g.gain.setTargetAtTime(vol * .4, t + .015, .15); g.gain.setTargetAtTime(0, t + .5, (len - .5) / 5);
-      mod.connect(mg).connect(car.frequency); car.connect(lp).connect(g); g.connect(this.master); g.connect(this.delay);
-      car.start(t); mod.start(t); car.stop(t + len + .3); mod.stop(t + len + .3);
-    },
-    bass: function (f, t, len) {
-      var c = this.ctx, o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      this.env(g, t, .14, .04, len);
-      o.connect(g).connect(this.master); o.start(t); o.stop(t + len + .3);
-    },
-    kick: function (t) {
-      var c = this.ctx, o = c.createOscillator(), g = c.createGain();
-      o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + .14);
-      this.env(g, t, .18, .006, .3);
-      o.connect(g).connect(this.master); o.start(t); o.stop(t + .5);
-    },
-    shaker: function (t, vol) {
-      /* One noise source runs the whole time; each hit just opens and closes
-         its volume. Starting a fresh noise clip per hit caused tiny clicks. */
-      if (!this._sh) {
-        var c = this.ctx, n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-        n.buffer = this.noiseBuf(); n.loop = true; bp.type = 'bandpass'; bp.frequency.value = 6000; bp.Q.value = .8; g.gain.value = 0;
-        n.connect(bp).connect(g).connect(this.master); n.start();
-        this._sh = g;
-      }
-      this.env(this._sh, t, vol, .008, .06);
-    },
-    bell: function (f, t) {
-      var c = this.ctx, g = c.createGain();
-      [1, 2.76, 5.4].forEach(function (m, i) {
-        var o = c.createOscillator(), og = c.createGain(); o.frequency.value = f * m;
-        og.gain.value = [1, .25, .08][i]; o.connect(og).connect(g); o.start(t); o.stop(t + 3);
-      });
-      this.env(g, t, .03, .01, 2.5);
-      g.connect(this.master); g.connect(this.delay);
-    },
-    prog: [
-      // Fmaj9 · Em7 · Dm9 · Cmaj9
-      { root: 87.31, notes: [174.61, 220, 261.63, 329.63, 392] },
-      { root: 82.41, notes: [164.81, 196, 246.94, 293.66] },
-      { root: 73.42, notes: [146.83, 174.61, 220, 261.63, 329.63] },
-      { root: 65.41, notes: [130.81, 164.81, 196, 246.94, 293.66] }
-    ],
-    penta: [523.25, 587.33, 659.25, 783.99, 880, 1046.5],
-    beat: 60 / 84,
-    mood: /^(case|work)$/.test(document.body.getAttribute('data-page') || '') ? 'read' : 'main',
-    /* One eighth note of the loop. */
-    play: function (step, at) {
-      if (this.mood === 'read') return this.playRead(step, at);
-      var self = this, beat = this.beat, s8 = step % 8, ch = this.prog[Math.floor(step / 8) % 4], t = at + (s8 % 2 ? beat / 2 * .14 : 0);
-      if (s8 === 0) { ch.notes.forEach(function (f, i) { self.epiano(f, t + i * .018, .04, beat * 3.6); }); self.bass(ch.root, t, beat * 1.6); self.kick(t); }
-      if (s8 === 3) ch.notes.slice(1, 4).forEach(function (f, i) { self.epiano(f, t + i * .012, .022, beat * 1.4); });
-      if (s8 === 4) self.kick(t);
-      if (s8 === 5) self.bass(ch.root, t, beat * .9);
-      self.shaker(t, s8 % 2 ? .014 : .006);
-      if (s8 === 6 && Math.random() < .45) self.bell(this.penta[Math.floor(Math.random() * this.penta.length)], t);
-    },
-    /* For reading: the same chords, slower and quieter, no drums. Long soft
-       chords, a low bass and the odd bell, so it sits under the words. */
-    playRead: function (step, at) {
-      var self = this, beat = this.beat, s8 = step % 8, ch = this.prog[Math.floor(step / 8) % 4];
-      if (s8 === 0) { ch.notes.forEach(function (f, i) { self.epiano(f, at + i * .03, .028, beat * 7); }); self.bass(ch.root, at, beat * 3.5); }
-      if (s8 === 4) ch.notes.slice(2, 4).forEach(function (f, i) { self.epiano(f * 2, at + i * .05, .01, beat * 3); });
-      if (s8 === 6 && Math.random() < .3) self.bell(this.penta[Math.floor(Math.random() * this.penta.length)], at);
-    },
-    pad: function () {
-      var self = this, c = this.ctx, eighth = this.beat / 2;
-      var step = 0, next = c.currentTime + .1;
-      clearInterval(this.padTimer);
-      this.padTimer = setInterval(function () {
-        if (!self.on) return;
-        if (next < c.currentTime) next = c.currentTime + .05;   // never schedule in the past
-        while (next < c.currentTime + .2) { self.play(step, next); next += eighth; step++; }
-      }, 25);
+    setMood: function (m) {
+      this.mood = m;
+      if (!this.groove) return;
+      var g = this.groove.gain, now = this.ctx.currentTime;
+      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(m === 'read' ? 0 : 1, now + 2.5);   // drums and lead drift out for reading
     },
     fade: function (to, secs) {
       var g = this.master.gain, now = this.ctx.currentTime;
@@ -188,11 +116,10 @@
       if (v) {
         if (!this.init()) return;
         this.ctx.resume();
-        this.fade(.85, 3);
-        this.pad();
+        this.start();
+        this.fade(.6, 3);
       } else if (this.ctx) {
         this.fade(0, .6);
-        clearInterval(this.padTimer);
       }
       document.querySelectorAll('[data-sound]').forEach(function (b) {
         b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
@@ -401,9 +328,8 @@
 
   /* ------------------------------------------------------------------ Loader (home, once a visit)
      Black screen, a small frame between brackets that widens as things load
-     while images flick through it. Once loaded: click anywhere to dive in with
-     sound, or "Enter without sound" at the bottom. The frame then opens out
-     to full screen onto the hero. */
+     while images flick through it. Once loaded: click anywhere to enter. The
+     loader is silent and never starts music. */
   function scrambleTo(el, text, total) {
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', n = 0; total = total || 16;
     (function step() {
@@ -450,20 +376,18 @@
         words.forEach(function (w, i) { setTimeout(function () { w[0].textContent = w[1].replace(/\S/g, ' '); scrambleTo(w[0], w[1], 26); }, i * 70); });
       }, 900);
     }
-    // "Click to enable sound" sits right beside the pointer
+    // "Click to enter" sits right beside the pointer
     el.addEventListener('pointermove', function (e) { hint.style.transform = 'translate(' + (e.clientX + 16) + 'px,' + (e.clientY - 5) + 'px)'; el.classList.add('has-pointer'); });
-    function enter(sound) {
+    function enter() {
       if (!ready || entering) return;
       entering = true;
-      Sound.setOn(sound);
-      store.sset('entered', '1');
+      store.sset('entered', '1');          // the loader never starts music: sound is the nav button's job
       el.classList.add('is-entering');
       body.style.overflow = ''; if (window.SJ.lenis) window.SJ.lenis.start();
       done();
       setTimeout(function () { el.remove(); }, 1600);
     }
-    el.querySelector('.loader-skip').addEventListener('click', function (e) { e.stopPropagation(); enter(false); });
-    el.addEventListener('click', function () { enter(true); });
+    el.addEventListener('click', function () { enter(); });
   }
 
   /* ------------------------------------------------------------------ Page transition (Supersolid style)
@@ -677,7 +601,7 @@
   var life = null, ctx = null;
   function mount(first) {
     readPage();
-    Sound.mood = /^(case|work)$/.test(page) ? 'read' : 'main';   // switches at the next beat, no restart
+    Sound.setMood(/^(case|work)$/.test(page) ? 'read' : 'main');   // the groove fades out or in; the music never restarts
     life = new Life();
     var L = life;
     function start(s) {
@@ -713,7 +637,7 @@
     var c = Sound.ctx;
     Sound.away = hidden;
     if (hidden) { Sound.fade(0, .4); setTimeout(function () { if (Sound.away) c.suspend(); }, 500); }
-    else { c.resume().then(function () { Sound.fade(.85, 1.2); }); }
+    else { c.resume().then(function () { Sound.fade(.6, 1.2); }); }
   }
   document.addEventListener('visibilitychange', function () { away(document.hidden); });
   addEventListener('blur', function () { away(true); });
