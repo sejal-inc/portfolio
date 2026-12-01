@@ -561,13 +561,16 @@
       cool = false;
       var target = down ? st.filter(function (v) { return v > y + 2; })[0] : st.filter(function (v) { return v < y - 2; }).pop();
       if (target === undefined) return true;
+      // coming down into a section: scroll freely (to read what's above it) until
+      // the section fills about a third of the screen, then glide it into place
+      if (down && els.some(function (el) { var t = docTop(el); return Math.abs(target - t) < 3 && t - y > innerHeight * .66; })) return true;
       ev.preventDefault(); glide(target); return false;
     };
     // Touch, scrollbar, keys: when scrolling settles half way, finish the move.
     function settle() {
       if (gliding || document.querySelector('.menu.is-open')) return;
       var y = scrollY, vh = innerHeight, inside = false;
-      els.forEach(function (el) { var t = docTop(el), h = el.offsetHeight; if (y > t - vh + 2 && y < t + h - 2) inside = true; });
+      els.forEach(function (el) { var t = docTop(el), h = el.offsetHeight; if (y > t - vh * .34 && y < t + h - 2) inside = true; });
       if (!inside) return;
       var st = stopsAt();
       if (st.some(function (v) { return Math.abs(v - y) < 3; })) return;
