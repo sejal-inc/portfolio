@@ -122,11 +122,12 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 - **Section** (`.sec`, `.sec--full`): same top and bottom space everywhere; `--full`
   makes it one screen tall with content centred. Titles (`.sec-title`) are always
   centred and always `--t-h2`.
-- **Shelf** (`.shelf3d`, "What I bring to a brand"): a slow 3D row of real objects
-  (Poly Haven models, CC0, packed small by `tools/pack_glb.py`) and printed books,
-  drawn with three.js and loaded only when the section comes near. Hover one: it
-  turns to face you and the row makes room for it (after the bookshelf reference).
-  Each object has a title in Gloock and one line. Without WebGL, a plain list shows.
+- **Shelf** (`.shelf3d`, "What I bring"): real objects and books on a slow conveyor
+  shelf, every pair the same edge-to-edge distance apart (36px). Each object rests
+  turned to its narrowest side. Hover one and it turns to face you; the room it
+  takes is its true footprint at each moment of the turn, so as it widens both
+  neighbours are pushed out to the sides. Nothing is scaled. Its caption sits
+  under the shelf line, below the object, so it never covers another object.
 - **Results** (`.results-loop`): an endless row of every number from both case
   studies. Drifts on its own, pauses on hover, can be dragged; no first or last card.
 - **Snap** (`data-snap`): full-screen sections never stop half on screen; the page

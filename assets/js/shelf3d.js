@@ -1,6 +1,9 @@
-/* "What I bring to a brand": a slow row of real objects and books.
-   Hover one and it turns to face you while everything near it moves out of
-   its way (the row makes room for it, like a book pulled off a shelf).
+/* "What I bring": real objects and books standing on a slow conveyor shelf,
+   each the same distance from the next. Every object rests turned to its
+   narrowest side. Hover one and it turns to face you; as it turns, the room it
+   takes up grows from its depth to its width, and because the gap to each
+   neighbour stays the same, the neighbours are pushed out to either side.
+   Nothing is scaled or nudged by hand: the push is just the turn.
    Models: Poly Haven (CC0), packed small by tools/pack_glb.py.
    World units are CSS pixels, so layout maths can stay in pixels. */
 import * as THREE from 'three';
@@ -32,7 +35,7 @@ const ITEMS = [
   { file: 'seadogs_compass', h: 104, face: 20, idle: 80, title: 'Direction', line: 'Strategy first, then the pretty part.' }
 ];
 
-const GAP = 30, SPEED = 34, OPEN_SCALE = 1.16, LIFT = 10, PUSH = 26;
+const GAP = 36, SPEED = 34, LIFT = 6, FLOOR = 96;   // GAP: the same edge-to-edge distance between every pair · FLOOR: room under the shelf for the caption
 
 export async function mount(root, base) {
   const canvas = root.querySelector('canvas'), cap = root.querySelector('.shelf-cap');
@@ -93,6 +96,7 @@ export async function mount(root, base) {
       spin.add(g);
       it.sx = size.x * s; it.sz = size.z * s; it.h = d.h; it.face = d.face; it.idle = d.idle;
     }
+    rest(it);
     return it;
   }));
 
@@ -109,17 +113,17 @@ export async function mount(root, base) {
 
   /* ---- layout ---- */
   let W = 0, H = 0, u = 1, offset = 0, speed = SPEED, hovered = null, last = performance.now(), anchor = null;
-  const foot = (it, yaw) => Math.abs(it.sx * Math.cos(yaw * D)) + Math.abs(it.sz * Math.sin(yaw * D));
   const ease = (t) => t * t * (3 - 2 * t);
   function resize() {
     W = root.clientWidth; H = root.clientHeight;
     u = W < 640 ? .52 : W < 1024 ? .78 : 1;
     // never taller than the stage: the tallest open object, plus its caption, must fit
-    const tallest = Math.max(...items.map((it) => it.h)) * OPEN_SCALE + LIFT;
-    u = Math.min(u, (H - 84) / (tallest + 46));
+    const tallest = Math.max(...items.map((it) => it.h)) + LIFT;
+    u = Math.min(u, (H - FLOOR - 28) / tallest);
+    root.style.setProperty('--floor', FLOOR + 'px');
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(W, H, false);
     camera.aspect = W / H;
-    const dist = (H / 2) / Math.tan(camera.fov * D / 2), yc = H / 2 - 46 * u;
+    const dist = (H / 2) / Math.tan(camera.fov * D / 2), yc = H / 2 - FLOOR;
     camera.position.set(0, yc + dist * Math.tan(5 * D), dist); camera.lookAt(0, yc, 0); camera.updateProjectionMatrix();
     floor.scale.set(W * 3, 2000, 1);
     key.position.set(-W * .25, 900, 700); key.target.position.set(0, 0, 0);
@@ -142,7 +146,7 @@ export async function mount(root, base) {
   function pick() {
     for (const it of items) {
       if (it.x0 === undefined) continue;
-      const [l, b] = toScreen(it.x0, 0), [r, t] = toScreen(it.x0 + it.w, it.h * u * (1 + .1 * it.open) + 16);
+      const [l, b] = toScreen(it.x0, 0), [r, t] = toScreen(it.x0 + it.w, it.h * u + 16);
       if (ptr.x >= l && ptr.x <= r && ptr.y >= t && ptr.y <= b) return it;
     }
     return null;
@@ -156,18 +160,18 @@ export async function mount(root, base) {
     const k = 1 - Math.exp(-dt * 7);
     speed += ((hovered || reduced ? 0 : SPEED) - speed) * (1 - Math.exp(-dt * 3));
     offset += speed * dt;
-    // widths
+    // each object's room on the shelf is its true footprint at its current turn
     let L = 0;
     items.forEach((it) => {
       it.target = it === hovered ? 1 : 0;
       it.open += (it.target - it.open) * k;
       const e = ease(it.open);
       it.yaw = it.idle + (it.face - it.idle) * e;
-      it.w = (foot(it, it.idle) + (foot(it, it.face) * OPEN_SCALE - foot(it, it.idle)) * e) * u;
-      it.slot = it.w + GAP * u + PUSH * 2 * u * e;   // extra room either side when open
+      it.w = foot(it, it.yaw) * u;
+      it.slot = it.w + GAP * u;
       L += it.slot;
     });
-    // keep whatever is opening still; its neighbours are the ones that move
+    // the turning object stays where it is; the extra room pushes both sides out
     let cum = 0;
     items.forEach((it) => { it.cum = cum; cum += it.slot; });
     if (hovered) {
@@ -177,19 +181,19 @@ export async function mount(root, base) {
     } else anchor = null;
     const left = -W / 2 - 480 * u;   // wide enough off screen that the row never shows a gap at the edge
     items.forEach((it) => {
-      let x = ((it.cum - offset) % L + L) % L + left;
-      const e = ease(it.open);
-      it.x0 = x + (it.slot - it.w) / 2;                      // where the object itself starts
-      it.lift.position.set(it.x0 + it.w / 2, LIFT * u * e, 0);
-      it.lift.scale.setScalar(u * (1 + (OPEN_SCALE - 1) * e));
+      const x = ((it.cum - offset) % L + L) % L + left;
+      it.x0 = x + GAP * u / 2;                               // where the object itself starts
+      it.lift.position.set(it.x0 + it.w / 2, LIFT * u * ease(it.open), 0);
+      it.lift.scale.setScalar(u);
       it.spin.rotation.y = it.yaw * D;
     });
     // caption
     if (hovered && hovered.open > .5 && !hovered.d.book) {
-      const [cx, cy] = toScreen(hovered.x0 + hovered.w / 2, hovered.h * u * OPEN_SCALE + LIFT * u + 24);
+      // under the shelf line, below the object: it can never sit on another object
+      const [cx] = toScreen(hovered.x0 + hovered.w / 2, 0);
       capT.textContent = hovered.d.title; capL.textContent = hovered.d.line;
-      const top = Math.max(cy, cap.offsetHeight + 6);      // keep the caption inside the stage
-      cap.style.transform = 'translate(' + Math.round(cx) + 'px,' + Math.round(top) + 'px) translate(-50%,-100%)';
+      const half = cap.offsetWidth / 2 + 12, x = Math.min(W - half, Math.max(half, cx));
+      cap.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(H - FLOOR + 18) + 'px) translate(-50%,0)';
       cap.classList.add('is-on');
     } else cap.classList.remove('is-on');
     canvas.style.cursor = hovered ? 'pointer' : '';
@@ -217,6 +221,15 @@ export async function mount(root, base) {
 }
 
 /* A hardback: boards, spine and a page block, with printed type. */
+const foot = (it, yaw) => Math.abs(it.sx * Math.cos(yaw * D)) + Math.abs(it.sz * Math.sin(yaw * D));
+// rest on the narrowest side (a few degrees off edge-on, so it still reads as an object)
+function rest(it) {
+  let best = it.face + 90, min = Infinity;
+  for (let a = it.face - 90; a <= it.face + 90; a += 3) { const f = foot(it, a); if (f < min - .5) { min = f; best = a; } }
+  it.idle = best + (best >= it.face ? -10 : 10);
+  if (foot(it, it.idle) >= foot(it, it.face)) it.idle = it.face;          // round things just stand
+}
+
 function book(d) {
   const S = 3;   // texture pixels per world pixel
   const paint = (w, h, fn) => {

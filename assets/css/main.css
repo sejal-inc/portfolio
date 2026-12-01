@@ -455,10 +455,10 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
    Real objects (Poly Haven, CC0) and printed books drift past. Hover one: it turns
    to face you and the row makes room for it. Without WebGL the list shows instead. */
 .shelf-sec { overflow: hidden; }
-.shelf3d { position: relative; height: clamp(320px, 46svh, 460px); margin-inline: calc(var(--gutter) * -1); opacity: 0; transition: opacity 1s var(--ease); }
+.shelf3d { position: relative; height: clamp(380px, 54svh, 520px); margin-inline: calc(var(--gutter) * -1); opacity: 0; transition: opacity 1s var(--ease); }
 .shelf3d.is-ready { opacity: 1; }
 .shelf3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
-.shelf3d::after { content: ""; position: absolute; left: 0; right: 0; bottom: 45px; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent); pointer-events: none; z-index: -1; }
+.shelf3d::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--floor, 96px); height: 1px; background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent); pointer-events: none; z-index: -1; }
 .shelf-cap { position: absolute; left: 0; top: 0; display: grid; gap: 4px; justify-items: center; text-align: center; width: max-content; max-width: 260px; pointer-events: none; opacity: 0; transition: opacity .35s var(--ease); }
 .shelf-cap.is-on { opacity: 1; }
 .shelf-cap span { color: var(--ink-soft); }
