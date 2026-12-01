@@ -167,7 +167,7 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   reading on the work and case study pages. It carries on from page to page.
 - **Placeholder images**: product renders from Poly Haven models and textures and
   public-domain photos (CC0), in assets/img and assets/video, until real ones arrive.
-- **Cursor labels**: one word, always: View (case studies), More (Backyard tiles),
+- **Cursor labels**: one word, always: Read (case studies), More (Backyard tiles),
   Explore (the Backyard band), Soon (not out yet), Drag (the results row). Only the
   shelf's hint, "Hover on an object", is a short instruction rather than a label.
 - **Cursor**: a 10px ring with a 1px line. It is ink over light surfaces and cream
