@@ -35,7 +35,7 @@ const ITEMS = [
   { file: 'seadogs_compass', h: 104, face: 20, idle: 80, title: 'Direction', line: 'Strategy first, then the pretty part.' }
 ];
 
-const GAP = 36, SPEED = 34, LIFT = 6, FLOOR = 96;   // GAP: the same edge-to-edge distance between every pair · FLOOR: room under the shelf for the caption
+const GAP = 18, SPEED = 34, LIFT = 6, FLOOR = 96;   // GAP: the same edge-to-edge distance between every pair · FLOOR: room under the shelf for the caption
 
 export async function mount(root, base) {
   const canvas = root.querySelector('canvas'), cap = root.querySelector('.shelf-cap');

@@ -123,7 +123,7 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   makes it one screen tall with content centred. Titles (`.sec-title`) are always
   centred and always `--t-h2`.
 - **Shelf** (`.shelf3d`, "What I bring"): real objects and books on a slow conveyor
-  shelf, every pair the same edge-to-edge distance apart (36px). Each object rests
+  shelf, every pair the same edge-to-edge distance apart (18px). Each object rests
   turned to its narrowest side. Hover one and it turns to face you; the room it
   takes is its true footprint at each moment of the turn, so as it widens both
   neighbours are pushed out to the sides. Nothing is scaled. Its caption sits
