@@ -196,4 +196,5 @@ melodic round bass, soft saturated 70s drums, a gliding synth lead, tape wobble)
 Tame Impala lift with toms, and a drift back. Two stems play in step: the bed
 (chords, pad, organ, bass) everywhere, and the groove (drums, trumpet, lead),
 which fades out over 2.5s on Selected work and case studies for reading. The
-loader is silent; only the nav's sound button starts music.
+loader itself is always silent: "Click to enable sound" turns music on, and it
+begins only once the loader has fully gone.

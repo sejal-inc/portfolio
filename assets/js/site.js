@@ -111,13 +111,13 @@
       g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);   // start from where it is: no jump
       g.linearRampToValueAtTime(to, now + secs);
     },
-    setOn: function (v) {
+    setOn: function (v, wait) {
       this.on = v; store.set('sound', v ? 'on' : 'off');
       if (v) {
         if (!this.init()) return;
-        this.ctx.resume();
-        this.start();
-        this.fade(.6, 3);
+        this.ctx.resume();                     // unlock audio inside the click itself (browsers need that)
+        var self = this, go = function () { if (!self.on) return; self.start(); self.fade(.6, 3); };
+        if (wait) { this.load(); setTimeout(go, wait); } else go();   // wait: let the loader finish first
       } else if (this.ctx) {
         this.fade(0, .6);
       }
@@ -328,8 +328,9 @@
 
   /* ------------------------------------------------------------------ Loader (home, once a visit)
      Black screen, a small frame between brackets that widens as things load
-     while images flick through it. Once loaded: click anywhere to enter. The
-     loader is silent and never starts music. */
+     while images flick through it. Once loaded: click anywhere to dive in with
+     sound, or "Enter without sound" at the bottom. Nothing plays while the
+     loader is up; music, if chosen, starts as the site opens. */
   function scrambleTo(el, text, total) {
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', n = 0; total = total || 16;
     (function step() {
@@ -376,18 +377,20 @@
         words.forEach(function (w, i) { setTimeout(function () { w[0].textContent = w[1].replace(/\S/g, ' '); scrambleTo(w[0], w[1], 26); }, i * 70); });
       }, 900);
     }
-    // "Click to enter" sits right beside the pointer
+    // "Click to enable sound" sits right beside the pointer
     el.addEventListener('pointermove', function (e) { hint.style.transform = 'translate(' + (e.clientX + 16) + 'px,' + (e.clientY - 5) + 'px)'; el.classList.add('has-pointer'); });
-    function enter() {
+    function enter(sound) {
       if (!ready || entering) return;
       entering = true;
-      store.sset('entered', '1');          // the loader never starts music: sound is the nav button's job
+      Sound.setOn(sound, 1700);         // music begins only once the loader has fully gone
+      store.sset('entered', '1');
       el.classList.add('is-entering');
       body.style.overflow = ''; if (window.SJ.lenis) window.SJ.lenis.start();
       done();
       setTimeout(function () { el.remove(); }, 1600);
     }
-    el.addEventListener('click', function () { enter(); });
+    el.querySelector('.loader-skip').addEventListener('click', function (e) { e.stopPropagation(); enter(false); });
+    el.addEventListener('click', function () { enter(true); });
   }
 
   /* ------------------------------------------------------------------ Page transition (Supersolid style)
