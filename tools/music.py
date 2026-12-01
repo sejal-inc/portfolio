@@ -420,7 +420,7 @@ def write(name, x):
     y = np.concatenate([x[:, -pre:], x, x[:, :pre]], axis=1)      # one second of pre- and post-roll
     pcm = (np.clip(y, -1, 1) * 32767).astype('<i2').T.copy()
     raw = f'/tmp/{name}.raw'; pcm.tofile(raw)
-    out = os.path.join(os.path.dirname(__file__), '..', 'assets', 'audio', f'{name}.m4a')
+    out = os.path.join(os.path.dirname(__file__), '..', 'assets', 'audio', f'{name}.mp4')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', raw,
                     '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', out], check=True)

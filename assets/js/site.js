@@ -83,7 +83,7 @@
       var c = this.ctx;
       function decode(buf) { return new Promise(function (ok, no) { var p = c.decodeAudioData(buf, ok, no); if (p && p.then) p.then(ok, no); }); }
       return (this.loading = Promise.all(['bed', 'groove'].map(function (n) {
-        return fetch('assets/audio/' + n + '.m4a').then(function (r) { return r.arrayBuffer(); }).then(decode);
+        return fetch('assets/audio/' + n + '.mp4').then(function (r) { return r.arrayBuffer(); }).then(decode);
       })));
     },
     start: function () {
