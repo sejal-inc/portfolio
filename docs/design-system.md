@@ -209,6 +209,18 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 - Real case study images and videos arrive (check text space on the left of each).
 - Real photos replace the placeholder art (case study images, About photos).
 
+## Loader textures
+
+Eight grayscale sunflower close-ups (`assets/img/macro/s0–s7.jpg`, 360 × 450, about
+300 KB together), drawn from the plant's anatomy by `tools/sunflower.py`, not
+photographed: the seed head's florets on the golden-angle spiral (137.5°), a ray
+petal's parallel veins converging at its base, the leaf underside with its three
+main veins from the base, an engraved plate of that leaf base, the overlapping
+bracts behind the head, open disc florets (five lobes, anther tube, curled style
+arms), the hispid stem, and spiny pollen on a petal. Each is a surface seen at an
+angle in raking light, with shallow focus and film grain. Dark and light grounds
+alternate so every flick reads.
+
 ## Music
 
 One calm piece on a single loop, made to read through (`tools/music.py`, rendered
