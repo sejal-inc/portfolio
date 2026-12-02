@@ -26,8 +26,8 @@
           if (i === 0) return;
           var kids = p.querySelectorAll('.p-text > *, .p-big, .p-quote, .p-meta, .p-end > *');
           if (!kids.length) return;
-          gsap.from(kids, { x: 80, opacity: 0, stagger: .06, duration: 1, ease: 'power3.out',
-            scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 85%' } });
+          gsap.from(kids, { x: 80, opacity: 0, stagger: .08, duration: 1.3, ease: 'power3.out',
+            scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 75%' } });
         });
       }
       return function () { if (bar) bar.style.opacity = 0; };

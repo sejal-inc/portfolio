@@ -3,7 +3,8 @@
    narrowest side. Hover one and it turns to face you; as it turns, the room it
    takes up grows from its depth to its width, and because the gap to each
    neighbour stays the same, the neighbours are pushed out to either side.
-   Nothing is scaled or nudged by hand: the push is just the turn.
+   Nothing is scaled or nudged by hand: the push is just the turn. Every object turns;
+   a round one (the bulb) also leans toward you, because its turn alone would not show.
    Models: Poly Haven (CC0), packed small by tools/pack_glb.py.
    World units are CSS pixels, so layout maths can stay in pixels. */
 import * as THREE from 'three';
@@ -186,6 +187,7 @@ export async function mount(root, base) {
       it.lift.position.set(it.x0 + it.w / 2, LIFT * u * ease(it.open), 0);
       it.lift.scale.setScalar(u);
       it.spin.rotation.y = it.yaw * D;
+      it.spin.rotation.x = it.round ? .3 * ease(it.open) : 0;
     });
     // caption
     if (hovered && hovered.open > .5 && !hovered.d.book) {
@@ -222,12 +224,25 @@ export async function mount(root, base) {
 
 /* A hardback: boards, spine and a page block, with printed type. */
 const foot = (it, yaw) => Math.abs(it.sx * Math.cos(yaw * D)) + Math.abs(it.sz * Math.sin(yaw * D));
-// rest on the narrowest side (a few degrees off edge-on, so it still reads as an object)
+// Every object turns on hover, and the turn is what makes room. At rest it stands
+// on its narrowest side; on hover it turns to show a wide side,
+// as close to its designed front view as possible. The turn is always 84-128 degrees.
 function rest(it) {
-  let best = it.face + 90, min = Infinity;
-  for (let a = it.face - 90; a <= it.face + 90; a += 3) { const f = foot(it, a); if (f < min - .5) { min = f; best = a; } }
-  it.idle = best + (best >= it.face ? -10 : 10);
-  if (foot(it, it.idle) >= foot(it, it.face)) it.idle = it.face;          // round things just stand
+  const mod = (a) => ((a % 180) + 180) % 180, dist = (a, b) => { const d = Math.abs(mod(a) - mod(b)); return Math.min(d, 180 - d); };
+  let narrow = 0, min = Infinity, max = 0;
+  for (let a = 0; a < 180; a += 2) { const f = foot(it, a); if (f < min) { min = f; narrow = a; } if (f > max) max = f; }
+  let face = null, score = -Infinity;
+  for (let d = 76; d <= 120; d += 2) {
+    for (const a of [narrow + d, narrow - d]) {
+      const f = foot(it, a), s = f / max - dist(a, it.face) / 180 * .6;   // wide, and near the designed front
+      if (f >= max * .8 && s > score) { score = s; face = a; }
+    }
+  }
+  if (face === null) face = narrow + 90;                                   // round things still turn
+  it.round = max / min < 1.15;                                             // and lean toward you, since a turn alone would not show
+  it.face = face;
+  it.idle = narrow + (face > narrow ? -8 : 8);                             // a few degrees past edge-on, so the turn is never small
+  if (Math.abs(it.face - it.idle) > 180) it.idle += it.face > it.idle ? 360 : -360;
 }
 
 function book(d) {

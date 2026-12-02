@@ -143,7 +143,7 @@
     { href: 'work.html', label: 'Selected work', key: 'work' },
     { href: 'backyard.html', label: 'Backyard', key: 'backyard' },
     { href: 'about.html', label: 'About', key: 'about' },
-    { href: contactHref, label: 'Let’s talk', key: 'contact', cta: true }
+    { href: contactHref, label: 'Talk to Sejal', key: 'contact', cta: true }
   ];
   function link(n) { return '<a class="' + (n.cta ? 'btn btn--sm' : 'pill') + ' nav-link" href="' + n.href + '"' + (n.key === page ? ' aria-current="page"' : '') + '>' + n.label + '</a>'; }
 
@@ -245,7 +245,7 @@
     if (!fine) return;
     var c = document.createElement('div');
     c.className = 'cursor'; c.setAttribute('aria-hidden', 'true');
-    c.innerHTML = '<span class="ring"></span><span class="cur-pill"><span class="t">Read</span></span>';
+    c.innerHTML = '<span class="ring"></span><span class="cur-pill"><span class="t">Dive in</span></span>';
     body.appendChild(c);
     root.classList.add('has-cursor');
     var label = c.querySelector('.t'), x = -200, y = -200, cx = x, cy = y, lenses = [];
@@ -258,7 +258,7 @@
       if (l && l.classList.contains('loader-go')) l = null;   // the loader's full-screen button keeps the ring small
       c.classList.toggle('is-work', kind === 'work');
       c.classList.toggle('is-lens', !!e.target.closest('.lens-on'));
-      if (kind === 'work') label.textContent = t.getAttribute('data-cursor-text') || 'Read';
+      if (kind === 'work') label.textContent = t.getAttribute('data-cursor-text') || 'Dive in';
       c.classList.toggle('is-link', !kind && !!l);
       if (l && !l.contains(e.relatedTarget)) Sound.tick(false);
     });
@@ -519,10 +519,19 @@
     var un = document.querySelectorAll('.unveil');
     if (!('IntersectionObserver' in window) || reduced) un.forEach(function (n) { n.classList.add('in'); });
     else { var io2 = life.io(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io2.unobserve(e.target); } }); }, { threshold: .5 }); un.forEach(function (n) { io2.observe(n); }); }
-    var items = document.querySelectorAll('.reveal, .grow');
-    if (!('IntersectionObserver' in window) || reduced) { items.forEach(function (n) { n.classList.add('in'); }); return; }
+    var items = document.querySelectorAll('.reveal'), charts = document.querySelectorAll('.grow');
+    if (!('IntersectionObserver' in window) || reduced) { items.forEach(function (n) { n.classList.add('in'); }); charts.forEach(function (n) { n.classList.add('in'); }); return; }
     var io = life.io(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .15 });
     items.forEach(function (n) { io.observe(n); });
+    // a chart waits until it is fully on screen and away from the edges, then
+    // holds a beat before it draws, so you see it arrive before it moves
+    var io3 = life.io(function (es) { es.forEach(function (e) {
+      var tall = e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * .9;   // a chart taller than the screen
+      if (e.intersectionRatio < .95 && !tall) return;
+      io3.unobserve(e.target); var n = e.target;
+      setTimeout(function () { if (!life.dead) n.classList.add('in'); }, 350);
+    }); }, { threshold: [.5, .75, .95, 1], rootMargin: '-8% -12% -8% -12%' });
+    charts.forEach(function (n) { io3.observe(n); });
   }
 
   /* ------------------------------------------------------------------ Snap
@@ -565,7 +574,10 @@
       if (target === undefined) return true;
       // coming down into a section: scroll freely (to read what's above it) until
       // the section fills about a third of the screen, then glide it into place
-      if (down && els.some(function (el) { var t = docTop(el); return Math.abs(target - t) < 3 && t - y > innerHeight * .66; })) return true;
+      // (only when coming from ordinary content: from another full-screen section
+      // it is always one gesture, one screen)
+      var inSnap = els.some(function (el) { var t = docTop(el); return y >= t - 2 && y < t + el.offsetHeight - 2; });
+      if (down && !inSnap && els.some(function (el) { var t = docTop(el); return Math.abs(target - t) < 3 && t - y > innerHeight * .66; })) return true;
       ev.preventDefault(); glide(target); return false;
     };
     // Touch, scrollbar, keys: when scrolling settles half way, finish the move.

@@ -50,7 +50,7 @@ accent only.
 | `--t-display` | clamp(40, 5.6vw, 96) (80)    | 300    | 1.0         | -0.045em | intro line, puzzle line, page heads, result numbers |
 | `--t-h2`      | clamp(34, 3.9vw, 64) (56)    | 300    | 1.02        | -0.04em  | every section title, footer line, Say hi |
 | `--t-h3`      | clamp(26, 2.3vw, 36) (33)    | 300    | 1.08        | -0.035em | project titles, process headlines |
-| `--t-h4`      | clamp(20, 1.8vw, 28) (26)    | 300–400| 1.1         | -0.03em  | brand tiles, number rows, process tabs |
+| `--t-h4`      | clamp(20, 1.8vw, 28) (26)    | 300–400| 1.1         | -0.03em  | number rows, process tabs |
 | `--t-lead`    | clamp(18, 1.45vw, 22) (21)   | 300    | 1.45        | -0.02em  | intro paragraphs |
 | `--t-body`    | 17                           | 400    | 1.5         | -0.01em  | body |
 | `--t-small`   | 14                           | 400–450| 1.5         |          | secondary text, nav, small buttons |
@@ -65,7 +65,7 @@ their own font, size, weight, line height or tracking)
 | Display | Geist 300, `--t-display` | intro line, puzzle line, page heads, menu |
 | Title | Geist 300, `--t-h2` | every section title, footer line, case study big lines |
 | Heading | Geist 300, `--t-h3` | project titles, process headlines, number rows |
-| Subheading | Geist 400, `--t-h4` | brand tiles, process tabs |
+| Subheading | Geist 400, `--t-h4` | process tabs |
 | Lead | Geist 300, `--t-lead` | intro paragraphs, process copy |
 | Strong | Geist 500, `--t-body` | card titles |
 | Small | Geist 400, `--t-small`, `--ink-soft` | descriptions, links, hints, meta |
@@ -106,7 +106,7 @@ a picture.
 **Motion**: `--ease` cubic-bezier(.2,.8,.2,1) for fades and colour · `--ease-out`
 cubic-bezier(.16,1,.3,1) for anything moving into place · GSAP power3.inOut for the
 page sheet and snap · power3.out for case panel contents. Durations: hover
-0.3s · UI 0.45s · snap 1.05s · arriving 1s · charts 1.2s · page sheet 1.4–1.6s.
+0.3s · UI 0.45s · snap 1.05s · arriving 1.3s · charts 1.8s (once fully on screen, after a 0.35s beat) · page sheet 1.4–1.6s.
 
 ## 4. Components
 
@@ -127,12 +127,20 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   centred and always `--t-h2`.
 - **Shelf** (`.shelf3d`, "What I bring"): real objects and books on a slow conveyor
   shelf, every pair the same edge-to-edge distance apart (18px). Each object rests
-  turned to its narrowest side. Hover one and it turns to face you; the room it
+  turned to its narrowest side. Hover one and it turns 70–110° to show a wide side
+  (every object turns; a round one, the bulb, also leans toward you); the room it
   takes is its true footprint at each moment of the turn, so as it widens both
   neighbours are pushed out to the sides. Nothing is scaled. Its caption sits
   under the shelf line, below the object, so it never covers another object.
 - **Results** (`.results-loop`): an endless row of every number from both case
-  studies. Drifts on its own, pauses on hover, can be dragged; no first or last card.
+  studies. Drifts on its own, pauses on hover, can be dragged or scrolled sideways
+  (trackpad, or Shift + wheel) anywhere across the section; an up-down scroll moves
+  the page on. No first or last card.
+- **Brands** (`.brand-tiles`): the clients' own logos in their colours on a 3 × 3
+  grid of cream tiles (`--r-md`). Each logo is sized by visual area, not width
+  (`--w` per logo), so a long wordmark and a square badge weigh the same; multiply
+  blending melts any white box into the tile. Sage, TEDx, GOx and Oxford Bookstore
+  have no logo files yet; the linen brand stays anonymous.
 - **Snap** (`data-snap`): full-screen sections never stop half on screen; the page
   glides to the nearest clean edge in the direction you were scrolling.
 - **Footer**: ink, with cream text and one pink word; the page lifts off it with
@@ -167,9 +175,9 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   reading on the work and case study pages. It carries on from page to page.
 - **Placeholder images**: product renders from Poly Haven models and textures and
   public-domain photos (CC0), in assets/img and assets/video, until real ones arrive.
-- **Cursor labels**: one word, always: Read (case studies), More (Backyard tiles),
-  Explore (the Backyard band), Soon (not out yet), Drag (the results row). Only the
-  shelf's hint, "Hover on an object", is a short instruction rather than a label.
+- **Cursor labels**: short and plain, a word or two: Dive in (case studies), More
+  (Backyard tiles), Explore (the Backyard band), Soon (not out yet), Drag (the
+  results row), Hover on an object (the shelf).
 - **Cursor**: a 10px ring with a 1px line. It is ink over light surfaces and cream
   over dark ones (anything marked `data-dark`, the footer, the loader, the hero
   while the rays show), with a faint halo for mid tones. No blend modes.

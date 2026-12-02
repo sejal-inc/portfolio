@@ -85,7 +85,15 @@
     function up() { if (!down) return; down = false; box.classList.remove('is-drag'); }
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     box.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
-    box.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); x -= e.deltaX; } }, { passive: false });
+    // a sideways scroll anywhere across the section moves the row (trackpad, or
+    // Shift + wheel on a mouse); an up-down scroll still moves the page on
+    var zone = box.closest('section') || box;
+    zone.addEventListener('wheel', function (e) {
+      var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx) return;
+      e.preventDefault(); e.stopPropagation();
+      x -= dx * (e.deltaMode === 1 ? 16 : 1); v = 0;
+    }, { passive: false });
     if ('IntersectionObserver' in window) L.io(function (es) { visible = es[0].isIntersecting; }).observe(box);
     var t0 = performance.now(), cur = speed;
     L.raf(function tick(t) {
