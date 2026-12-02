@@ -220,13 +220,27 @@
     var pages = [['index.html', 'Home'], ['work.html', 'Selected work'], ['backyard.html', 'Backyard'], ['about.html', 'About']];
     var social = [[INSTAGRAM, 'Instagram'], [LINKEDIN, 'LinkedIn'], ['mailto:' + EMAIL, 'Email']];
     f.innerHTML =
-      '<p class="footer-msg">Thanks for staying till the end.<br>Now go make something you’re <span class="accent">proud</span> of.</p>' +
+      '<div class="footer-top">' +
+        '<p class="footer-msg">Got a brand problem worth <span class="accent">solving?</span> Let’s talk.</p>' +
+        '<p class="footer-mail"><a href="mailto:' + EMAIL + '">' + EMAIL + '</a><button class="footer-copy" type="button">Copy</button></p>' +
+      '</div>' +
       '<div class="footer-cols">' +
         '<nav class="footer-col" aria-label="Around the house"><span class="label">Around the house</span>' + pages.map(function (l) { return '<a href="' + l[0] + '">' + l[1] + '</a>'; }).join('') + '</nav>' +
         '<nav class="footer-col footer-col--r" aria-label="Elsewhere"><span class="label">Elsewhere</span>' + social.map(function (l) { return '<a href="' + l[0] + '"' + (l[0].indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '') + '>' + l[1] + ' <span aria-hidden="true">↗</span></a>'; }).join('') + '</nav>' +
       '</div>' +
-      '<div class="footer-base"><small>© 2026 Sejal Jain</small><small>Mumbai, India</small></div>';
+      '<div class="footer-base"><small class="footer-open"><i aria-hidden="true"></i>Open to brand strategy and marketing roles</small><small class="footer-time">Mumbai</small><small>© 2026 Sejal Jain</small></div>';
     body.appendChild(f);
+    // the copy button, and the time where Sejal is right now
+    var cp = f.querySelector('.footer-copy');
+    cp.addEventListener('click', function () {
+      function ok() { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1600); }
+      try { navigator.clipboard.writeText(EMAIL).then(ok, function () {}); } catch (e) {}
+    });
+    var tm = f.querySelector('.footer-time');
+    function tick() {
+      try { tm.textContent = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()).replace(/\s?(am|pm)/i, function (m) { return ' ' + m.trim().toLowerCase(); }) + ' in Mumbai'; } catch (e) { tm.textContent = 'Mumbai, India'; }
+    }
+    tick(); setInterval(tick, 20000);
     function size() { root.style.setProperty('--footer-h', f.offsetHeight + 'px'); }
     window.SJ.footerFit = function () {
       var pg = document.querySelector('.page'), off = body.getAttribute('data-footer') === 'off';

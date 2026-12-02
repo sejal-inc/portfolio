@@ -154,8 +154,11 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 - **Snap** (`data-snap`): full-screen sections never stop half on screen; the page
   glides to the nearest clean edge in the direction you were scrolling.
 - **Footer**: ink, with cream text and one pink word; the page lifts off it with
-  rounded corners and `--sh-lift`. A two-line message, then two stacked columns: Around the house (pages)
-  on the left, Elsewhere (Instagram, LinkedIn, Email) on the right.
+  rounded corners and `--sh-lift`. An invitation ("Got a brand problem worth solving?
+  Let's talk.", Title size) with the email and a Copy chip under it; then two stacked
+  columns: Around the house (pages) on the left, Elsewhere (Instagram, LinkedIn, Email)
+  on the right; then a base row: a soft green dot with "Open to brand strategy and
+  marketing roles", the live time in Mumbai, and ©.
 - **Numbers**: only percentages and multiples; no absolute client figures anywhere.
 - **Pink on hover**: words in headings turn pink as a whole word (`.accent`); numbers
   and stats turn pink only under the cursor (the lens). The lens is applied in one
@@ -213,17 +216,12 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 
 ## Loader textures
 
-Eight grayscale sunflower close-ups (`assets/img/macro/s0–s7.jpg`, 360 × 450, about
-300 KB together), drawn from the plant's anatomy by `tools/sunflower.py`, not
-photographed: the seed head's florets on the golden-angle spiral (137.5°), a ray
-petal's parallel veins converging at its base, the leaf underside with its three
-main veins from the base, the ripe striped seeds, the overlapping
-bracts behind the head, open disc florets (five lobes, anther tube, curled style
-arms), the hispid stem, and a drift of pollen. They are soft on purpose: mostly
-tone and pattern, very little relief, gently warped so nothing sits on a perfect
-grid, uneven blotches of tone, shallow focus, a little bloom, no pure blacks or
-whites, fine grain. Dark and light grounds
-alternate so every flick reads.
+Eight soft grayscale patterns (`assets/img/macro/p0–p7.jpg`, 360 × 450), made by
+`tools/patterns.py`: plain textures and simple patterns layered over each other.
+Two ring sets in moiré, crossed fine lines, a halftone fading under a second
+screen, plaster, contour lines, overlapping discs of fine lines, woven linen, and
+soft stripes. Low contrast (nothing below 20% or above 84%), softly blurred, fine
+grain, line spacing wide enough not to shimmer at the loader's small size.
 
 ## Music
 
