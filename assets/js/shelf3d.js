@@ -3,8 +3,9 @@
    narrowest side. Hover one and it turns to face you; as it turns, the room it
    takes up grows from its depth to its width, and because the gap to each
    neighbour stays the same, the neighbours are pushed out to either side.
-   Nothing is scaled or nudged by hand: the push is just the turn. Every object turns;
-   a round one (the bulb) also leans toward you, because its turn alone would not show.
+   Every object turns to face you; one whose front is narrower than its side also
+   opens up room around itself, so the neighbours are always pushed. Nothing is scaled.
+   A round one (the bulb) also leans toward you, because its turn alone would not show.
    Models: Poly Haven (CC0), packed small by tools/pack_glb.py.
    World units are CSS pixels, so layout maths can stay in pixels. */
 import * as THREE from 'three';
@@ -169,7 +170,7 @@ export async function mount(root, base) {
       const e = ease(it.open);
       it.yaw = it.idle + (it.face - it.idle) * e;
       it.w = foot(it, it.yaw) * u;
-      it.slot = it.w + GAP * u;
+      it.slot = it.w + GAP * u + (it.room || 0) * u * e;
       L += it.slot;
     });
     // the turning object stays where it is; the extra room pushes both sides out
@@ -183,7 +184,7 @@ export async function mount(root, base) {
     const left = -W / 2 - 480 * u;   // wide enough off screen that the row never shows a gap at the edge
     items.forEach((it) => {
       const x = ((it.cum - offset) % L + L) % L + left;
-      it.x0 = x + GAP * u / 2;                               // where the object itself starts
+      it.x0 = x + (it.slot - it.w) / 2;                      // where the object itself starts: centred in its room
       it.lift.position.set(it.x0 + it.w / 2, LIFT * u * ease(it.open), 0);
       it.lift.scale.setScalar(u);
       it.spin.rotation.y = it.yaw * D;
@@ -224,25 +225,20 @@ export async function mount(root, base) {
 
 /* A hardback: boards, spine and a page block, with printed type. */
 const foot = (it, yaw) => Math.abs(it.sx * Math.cos(yaw * D)) + Math.abs(it.sz * Math.sin(yaw * D));
-// Every object turns on hover, and the turn is what makes room. At rest it stands
-// on its narrowest side; on hover it turns to show a wide side,
-// as close to its designed front view as possible. The turn is always 84-128 degrees.
+// Every object turns on hover to face you: from a side view (76-120 degrees
+// away, always turning the same way) to its exact front, never its back.
+// Where the front is wider, the turn itself pushes the neighbours out; where the
+// front is narrower (camera, duck, compass), the object also opens up room
+// around itself (it.room), so every object pushes its neighbours aside.
 function rest(it) {
-  const mod = (a) => ((a % 180) + 180) % 180, dist = (a, b) => { const d = Math.abs(mod(a) - mod(b)); return Math.min(d, 180 - d); };
-  let narrow = 0, min = Infinity, max = 0;
-  for (let a = 0; a < 180; a += 2) { const f = foot(it, a); if (f < min) { min = f; narrow = a; } if (f > max) max = f; }
-  let face = null, score = -Infinity;
-  for (let d = 76; d <= 120; d += 2) {
-    for (const a of [narrow + d, narrow - d]) {
-      const f = foot(it, a), s = f / max - dist(a, it.face) / 180 * .6;   // wide, and near the designed front
-      if (f >= max * .8 && s > score) { score = s; face = a; }
-    }
-  }
-  if (face === null) face = narrow + 90;                                   // round things still turn
-  it.round = max / min < 1.15;                                             // and lean toward you, since a turn alone would not show
-  it.face = face;
-  it.idle = narrow + (face > narrow ? -8 : 8);                             // a few degrees past edge-on, so the turn is never small
-  if (Math.abs(it.face - it.idle) > 180) it.idle += it.face > it.idle ? 360 : -360;
+  const front = it.face;
+  let idle = front + 90, min = Infinity;
+  for (let d = 76; d <= 120; d += 2) { const f = foot(it, front + d); if (f < min - .5) { min = f; idle = front + d; } }
+  let max = 0, lo = Infinity;
+  for (let a = 0; a < 180; a += 2) { const f = foot(it, a); max = Math.max(max, f); lo = Math.min(lo, f); }
+  it.round = max / lo < 1.15;                                              // round things also lean toward you
+  it.idle = idle;
+  it.room = Math.max(0, foot(it, idle) * 1.35 - foot(it, front));          // extra room at the front, if the turn alone gives too little
 }
 
 function book(d) {

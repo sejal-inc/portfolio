@@ -248,7 +248,7 @@ def wow(x):
 
 # ------------------------------------------------------------------ arrangement
 def build():
-    rh, pad, bass, kit = track(), track(), track(), track()
+    rh, pad, bass, kit, mo = track(), track(), track(), track(), track()
 
     for bar in range(BARS):
         b4 = bar % 4; v = CH[b4]
@@ -276,17 +276,20 @@ def build():
             place(kit, shaker(hum(.09 if q % 4 == 2 else .065 if q % 2 else .04, .2)), T(bar, q * .25), -.3)
 
     for (bar, b_, ln, m) in MOTIF:
-        place(rh, rhodes(hz(m), ln * BEAT, hum(.2, .08)) , T(bar, b_), .05)
+        place(mo, rhodes(hz(m), ln * BEAT, hum(.2, .08)) , T(bar, b_), .05)   # the melody, on its own track
 
     # ---- processing (linear and loop-periodic, then wrapped)
     pad[0] = lp(pad[0], 1250); pad[1] = lp(pad[1], 1250)
     pad = chorus(phaser(pad, .08, 350, 1800, 4, lambda t: .3), 13, 3, .4, .5)
     rh = autopan(lp(rh, 3200), per(4.2), .15)
+    mo = autopan(lp(mo, 3600), per(4.2), .1)
 
     bed = track()
-    add(bed, rh * .55); add(bed, pad * .2); add(bed, bass * .6)
-    add(bed, reverb(rh * .55 + pad * .2, .2))
-    add(bed, pingpong(rh * .4, .75, .25, 2200) * .18)
+    # the chords and pad sit back (about 3dB down) so the melody, bass and the
+    # little percussion come through
+    add(bed, rh * .4); add(bed, pad * .14); add(bed, mo * .6); add(bed, bass * .6)
+    add(bed, reverb(rh * .4 + pad * .14 + mo * .6, .2))
+    add(bed, pingpong((rh * .3 + mo * .5), .75, .25, 2200) * .18)
 
     groove = track()
     add(groove, kit * .55)

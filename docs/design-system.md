@@ -127,13 +127,16 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   centred and always `--t-h2`.
 - **Shelf** (`.shelf3d`, "What I bring"): real objects and books on a slow conveyor
   shelf, every pair the same edge-to-edge distance apart (18px). Each object rests
-  turned to its narrowest side. Hover one and it turns 70–110° to show a wide side
-  (every object turns; a round one, the bulb, also leans toward you); the room it
+  in a side view. Hover one and it turns (76–120°, always the same way) to its exact
+  front, never its back; a round one, the bulb, also leans toward you. The room it
   takes is its true footprint at each moment of the turn, so as it widens both
-  neighbours are pushed out to the sides. Nothing is scaled. Its caption sits
+  neighbours are pushed out; an object whose front is narrower than its side (camera,
+  duck, compass) also opens up room around itself, so every hover pushes. Nothing is scaled. Its caption sits
   under the shelf line, below the object, so it never covers another object.
-- **Case study ending**: the last sideways slide, leading to the other case study, is
-  ink (`.p-end--dark`, `data-dark`, light button), and the nav turns dark over it.
+- **Case study ending**: the last sideways slide is labelled "Next" with a "Read case
+  study" button. It is ink (`.p-end--dark`, `data-dark`, light button) and the nav
+  turns dark over it. Black means one thing only, "this story is over": no other
+  slide inside a case study is ink (quotes sit on cream).
   Below the story: the Backyard band (as on Selected work), then Say hi.
 - **Results** (`.results-loop`): an endless row of every number from both case
   studies. Drifts on its own, pauses on hover, can be dragged or scrolled sideways
@@ -145,6 +148,7 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   the linen brand are left out on purpose, so both case studies stay anonymous. Each
   logo is sized by visual area, not width (`--w` per logo), so a long wordmark and a
   square badge weigh the same; multiply blending melts any white box into the tile.
+  Under the grid, "and more" in Lead, ink-soft.
 - **Snap** (`data-snap`): full-screen sections never stop half on screen; the page
   glides to the nearest clean edge in the direction you were scrolling.
 - **Footer**: ink, with cream text and one pink word; the page lifts off it with
@@ -213,7 +217,8 @@ consonant chords with Peter Cat Recording Co.'s gentle nostalgic turn (Fmaj9, Am
 Bbmaj7, Bbm6), a laid-back swing at 84 bpm, and Tame Impala's colour kept subtle:
 a softly phased pad, a round melodic bass, quiet drums and a touch of tape. No
 trumpet, no sections, no lead line. A 46-second seamless loop in two stems that
-play in step: the bed (Rhodes, pad, bass) everywhere, and soft drums, which fade
+play in step: the bed (Rhodes chords and pad sitting about 3dB back, so the Rhodes
+melody, the bass and the light percussion come through) everywhere, and soft drums, which fade
 out on Selected work and case studies. The loader is silent; "Click to enable
 sound" starts the music as the loader finishes fading (0.85s), fading in over
 1.2s. The nav's sound button fades in over 1.5s.

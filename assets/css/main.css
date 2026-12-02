@@ -386,9 +386,9 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
   background: linear-gradient(90deg, rgba(29, 27, 28, .58) 0%, rgba(29, 27, 28, .26) 42%, rgba(29, 27, 28, 0) 66%), linear-gradient(0deg, rgba(29, 27, 28, .45), rgba(29, 27, 28, 0) 46%); }
 .work-top { position: absolute; z-index: 3; left: 0; right: 0; top: clamp(80px, 11svh, 104px); display: grid; justify-items: center; gap: var(--s3); pointer-events: none; }
 .work-kicker { color: var(--on-dark-soft); }
-.work-timer { display: flex; align-items: center; gap: var(--s3); font-variant-numeric: tabular-nums; }
+.work-timer { display: flex; align-items: center; gap: var(--s3); font-variant-numeric: tabular-nums; color: var(--on-dark); text-shadow: 0 1px 12px rgba(18, 16, 17, .35); }   /* the site's white, readable over any picture */
 .work-timer b { font-weight: 400; }
-.work-timer i { position: relative; display: block; width: clamp(96px, 10vw, 140px); height: 2px; border-radius: 2px; background: rgba(247, 245, 240, .28); overflow: hidden; }
+.work-timer i { position: relative; display: block; width: clamp(96px, 10vw, 140px); height: 2px; border-radius: 2px; background: rgba(247, 245, 240, .4); overflow: hidden; }
 .work-timer s { position: absolute; inset: 0; background: var(--on-dark); transform: scaleX(0); transform-origin: left; }
 .work-texts { position: absolute; z-index: 3; left: max(var(--gutter), env(safe-area-inset-left, 0px)); bottom: clamp(32px, 6svh, 64px); width: min(600px, calc(100% - 2 * var(--gutter))); display: grid; }
 .work-text { grid-area: 1 / 1; align-self: end; display: grid; justify-items: start; gap: var(--s4); opacity: 0; visibility: hidden; transform: translateY(var(--s3)); transition: opacity .5s var(--ease), transform .8s var(--ease-out), visibility 0s .5s; }
@@ -445,6 +445,7 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
 .brand-tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center; border-radius: var(--r-md); background: var(--cream); transition: background-color .45s var(--ease); }
 /* each logo sized by its visual area (set per logo as --w), so wordmarks and badges weigh the same */
 .brand-tile img { width: var(--w, 50%); height: auto; max-height: 60%; object-fit: contain; mix-blend-mode: multiply; transition: transform .6s var(--ease-out); }   /* multiply: a logo's white box melts into the tile */
+.brand-more { margin: var(--s5) 0 0; text-align: center; color: var(--ink-soft); }
 .brand-tile:hover { background: var(--cream-2); }
 .brand-tile:hover img { transform: scale(1.04); }
 
