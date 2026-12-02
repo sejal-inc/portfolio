@@ -11,6 +11,7 @@
       function dist() { return track.scrollWidth - innerWidth; }
       var tween = gsap.to(track, {
         x: function () { return -dist(); }, ease: 'none',
+        onUpdate: function () { if (window.SJ.navPlace) window.SJ.navPlace(scrollY); },   // the nav re-checks for the dark last slide as the row eases along
         scrollTrigger: {
           // the story starts at the very top of the page: a fixed start, so the page's
           // own fade-in (which shifts and blurs it for a moment) can't move it

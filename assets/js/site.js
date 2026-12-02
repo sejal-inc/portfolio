@@ -172,7 +172,7 @@
       var navY = n.getBoundingClientRect().top + 20, dark = false;
       document.querySelectorAll('[data-dark]').forEach(function (el) {
         var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .5) return;
-        var r = el.getBoundingClientRect(); if (r.height && r.top <= navY && r.bottom >= navY) dark = true;
+        var r = el.getBoundingClientRect(); if (r.height && r.top <= navY && r.bottom >= navY && r.left <= innerWidth / 2 && r.right >= innerWidth / 2) dark = true;   // under the nav, across the middle of the screen (sideways panels too)
       });
       n.classList.toggle('on-dark', dark);
       veil.classList.toggle('on-dark', dark);
@@ -543,7 +543,7 @@
     window.SJ.snapWheel = null;
     var els = [].slice.call(document.querySelectorAll('[data-snap]')); if (!els.length) return;
     life.add(function () { window.SJ.snapWheel = null; });
-    var last = scrollY, dir = 1, timer = null, gliding = false, cool = false, lastWheel = 0, lastAbs = 0;
+    var last = scrollY, dir = 1, timer = null, gliding = false, cool = false, lastWheel = 0, lastAbs = 0, glideEnd = 0;
     function docTop(el) { return el.getBoundingClientRect().top + scrollY; }
     function stopsAt() {
       var vh = innerHeight, st = [];
@@ -552,23 +552,33 @@
       return st.map(function (v) { return Math.round(Math.max(0, Math.min(max, v))); })
         .filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
     }
+    // speed of the page right now (px per ms), so a glide can pick up from it
+    var vel = 0, vy = scrollY, vt = performance.now();
     function glide(target) {
       gliding = true;
-      var done = function () { gliding = false; cool = true; last = scrollY; };
-      if (window.SJ.lenis) window.SJ.lenis.scrollTo(target, { duration: 1.05, easing: function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }, onComplete: done, force: true });
-      else { scrollTo({ top: target, behavior: 'smooth' }); setTimeout(done, 1050); }
+      var done = function () { gliding = false; cool = true; last = scrollY; vel = 0; glideEnd = performance.now(); };
+      var from = window.SJ.lenis ? window.SJ.lenis.animatedScroll : scrollY, D = Math.abs(target - from) || 1;
+      var v0 = (target - from) * vel > 0 ? Math.abs(vel) : 0, T = 1.05, k = v0 * T * 1000 / D;
+      if (k > 2.6) { T = Math.max(.6, 2.6 * D / (v0 * 1000)); k = v0 * T * 1000 / D; }
+      // starts at the speed the page already has (from rest: a gentle ease-in-out), lands softly
+      var ease = function (t) { return k * (t * t * t - 2 * t * t + t) + (3 * t * t - 2 * t * t * t); };
+      if (window.SJ.lenis) window.SJ.lenis.scrollTo(target, { duration: T, easing: ease, onComplete: done, force: true });
+      else { scrollTo({ top: target, behavior: 'smooth' }); setTimeout(done, T * 1000); }
     }
     // Wheel: each gesture inside a snap zone goes straight to the next clean
     // edge (one gesture, one screen). The tail of a trackpad flick is ignored.
     window.SJ.snapWheel = function (e) {
       var ev = e.event; if (!ev || ev.type !== 'wheel' || !e.deltaY) return true;
-      var now = performance.now(), abs = Math.abs(e.deltaY), fresh = now - lastWheel > 160 || abs > lastAbs * 1.8 + 8;
+      var now = performance.now(), abs = Math.abs(e.deltaY), gap = now - lastWheel;
+      // a new gesture, not the fading tail of the last one: after a pause the push
+      // is not getting weaker (or the pause is long), or it is clearly stronger
+      var fresh = now - glideEnd > 300 && ((gap > 160 && (abs >= lastAbs * .9 || gap > 450)) || abs > lastAbs * 1.8 + 8);
       lastWheel = now; lastAbs = abs;
       if (gliding) { ev.preventDefault(); return false; }
       var y = window.SJ.lenis ? window.SJ.lenis.animatedScroll : scrollY, st = stopsAt();
       var lo = st[0], hi = st[st.length - 1], down = e.deltaY > 0;
+      if (cool && !fresh) { ev.preventDefault(); return false; }   // momentum from the last glide, even once out of the section
       if (y < lo - 2 || y > hi + 2 || (down && y >= hi - 2) || (!down && y <= lo + 2)) { cool = false; return true; }
-      if (cool && !fresh) { ev.preventDefault(); return false; }   // momentum from the last jump
       cool = false;
       var target = down ? st.filter(function (v) { return v > y + 2; })[0] : st.filter(function (v) { return v < y - 2; }).pop();
       if (target === undefined) return true;
@@ -594,8 +604,16 @@
       if (target !== undefined) glide(target);
     }
     function onScroll() {
-      var y = scrollY; if (y !== last) dir = y > last ? 1 : -1; last = y;
+      var y = scrollY, now = performance.now();
+      if (now > vt) { vel = vel * .5 + ((y - vy) / (now - vt)) * .5; } vy = y; vt = now;
+      if (y !== last) dir = y > last ? 1 : -1; last = y;
       clearTimeout(timer); if (!gliding) timer = setTimeout(settle, 140);
+      // scrolling down freely towards a full-screen section: the moment it covers
+      // a third of the screen, carry on into it without losing speed
+      if (!gliding && dir > 0 && vel > .02) {
+        var vh = innerHeight, inSnap = els.some(function (el) { var t = docTop(el); return y >= t - 2 && y < t + el.offsetHeight - 2; });
+        if (!inSnap) els.some(function (el) { var t = docTop(el); if (t - y > 2 && t - y <= vh * .66) { glide(Math.round(t)); return true; } });
+      }
     }
     life.scroll(onScroll);
     life.add(function () { clearTimeout(timer); });
@@ -603,6 +621,20 @@
 
   /* ------------------------------------------------------------------ Start */
   if (window.gsap) { if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger); if (window.ScrollToPlugin) gsap.registerPlugin(ScrollToPlugin); }
+  // Scroll effects measure the page where it will settle, never where its fade-in
+  // has it for a moment (24px lower): otherwise pinned parts jump once the fade ends.
+  if (window.ScrollTrigger) {
+    var held = null;
+    ScrollTrigger.addEventListener('refreshInit', function () {
+      var pg = document.querySelector('.page'); if (!pg || !root.classList.contains('pt-in') && !getComputedStyle(pg).transform.match(/matrix/)) return;
+      held = { pg: pg, t: pg.style.transform, tr: pg.style.transition };
+      pg.style.transition = 'none'; pg.style.transform = 'none';
+    });
+    ScrollTrigger.addEventListener('refresh', function () {
+      if (!held) return; var h = held; held = null;
+      h.pg.style.transform = h.t; void h.pg.offsetWidth; h.pg.style.transition = h.tr;
+    });
+  }
   if (window.Lenis && !reduced) {
     var lenis = new Lenis({ duration: 1.25, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true,
       virtualScroll: function (e) { return window.SJ.snapWheel ? window.SJ.snapWheel(e) : true; } });

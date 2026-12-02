@@ -106,7 +106,7 @@ a picture.
 **Motion**: `--ease` cubic-bezier(.2,.8,.2,1) for fades and colour · `--ease-out`
 cubic-bezier(.16,1,.3,1) for anything moving into place · GSAP power3.inOut for the
 page sheet and snap · power3.out for case panel contents. Durations: hover
-0.3s · UI 0.45s · snap 1.05s · arriving 1.3s · charts 1.8s (once fully on screen, after a 0.35s beat) · page sheet 1.4–1.6s.
+0.3s · UI 0.45s · snap 1.05s (picking up the scroll's own speed when it carries into a section) · arriving 1.3s · charts 1.8s (once fully on screen, after a 0.35s beat) · page sheet 1.4–1.6s.
 
 ## 4. Components
 
@@ -132,15 +132,19 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   takes is its true footprint at each moment of the turn, so as it widens both
   neighbours are pushed out to the sides. Nothing is scaled. Its caption sits
   under the shelf line, below the object, so it never covers another object.
+- **Case study ending**: the last sideways slide, leading to the other case study, is
+  ink (`.p-end--dark`, `data-dark`, light button), and the nav turns dark over it.
+  Below the story: the Backyard band (as on Selected work), then Say hi.
 - **Results** (`.results-loop`): an endless row of every number from both case
   studies. Drifts on its own, pauses on hover, can be dragged or scrolled sideways
   (trackpad, or Shift + wheel) anywhere across the section; an up-down scroll moves
   the page on. No first or last card.
-- **Brands** (`.brand-tiles`): the clients' own logos in their colours on a 3 × 3
-  grid of cream tiles (`--r-md`). Each logo is sized by visual area, not width
-  (`--w` per logo), so a long wordmark and a square badge weigh the same; multiply
-  blending melts any white box into the tile. Sage, TEDx, GOx and Oxford Bookstore
-  have no logo files yet; the linen brand stays anonymous.
+- **Brands** (`.brand-tiles`): six client logos in their own colours, 2 rows of 3
+  cream tiles (`--r-md`): G20, MAHE Bengaluru, Vizury / Manohar International Airport,
+  Ledure, Oxford Bookstore (its 100 years logo: the work was the centenary). Sage and
+  the linen brand are left out on purpose, so both case studies stay anonymous. Each
+  logo is sized by visual area, not width (`--w` per logo), so a long wordmark and a
+  square badge weigh the same; multiply blending melts any white box into the tile.
 - **Snap** (`data-snap`): full-screen sections never stop half on screen; the page
   glides to the nearest clean edge in the direction you were scrolling.
 - **Footer**: ink, with cream text and one pink word; the page lifts off it with
@@ -165,7 +169,9 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   centred at the bottom in Focus · Title, 3 to 6 pictures scattered around it in an
   arrangement made for that number, floating gently, the
   page behind blurred under a soft colour per brand (`TINT` in backyard.js; use
-  cream-2 for neutral). Opening, closing and stepping are plain fades.
+  cream-2 for neutral). Opening, closing and stepping are quick plain fades (0.28s
+  in, 0.2s out), and only once that project's pictures are loaded: all of them
+  preload while the page is idle, a project first when the pointer reaches its tile.
 - **Selected work → Backyard**: no second button. A full-screen band with a
   section title and a drifting row of Backyard pictures is itself the link (the
   cursor says "Explore"), so Say hi is the only button on screen.

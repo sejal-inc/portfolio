@@ -2,7 +2,8 @@
    Clay Boan's Boanyard: the project's name large and centred at the bottom, its
    pictures floating above it on a soft colour that suits the brand. Arrows, the
    wheel, a swipe or the keyboard move between projects; Esc or Close shuts it.
-   Opening, closing and stepping are plain fades: nothing slides in or out. */
+   Opening, closing and stepping are quick plain fades (0.28s in, 0.2s out), and
+   only once the project's pictures are loaded. */
 (function () {
   'use strict';
   var PROJECTS = [
@@ -38,6 +39,24 @@
     var tiles = [].slice.call(document.querySelectorAll('.yard-tile'));
     var cur = -1, from = null, busy = false, byKey = false, gs = window.gsap, reduced = window.SJ.reduced;
 
+    // pictures load ahead of time (all of them, once the page is idle; a project
+    // first the moment the pointer reaches its tile), so a lightbox never opens
+    // onto empty frames
+    var ready = {};
+    function load(i) {
+      if (ready[i]) return ready[i];
+      var p = PROJECTS[i], n = Math.max(3, Math.min(6, p.n || 4)), all = [];
+      for (var k = 0; k < n; k++) { var im = new Image(); im.src = IMG(p.k, k); all.push(im.decode ? im.decode().catch(function () {}) : Promise.resolve()); }
+      return (ready[i] = Promise.all(all));
+    }
+    function when(i, fn) {                          // run fn once project i is ready, or after 600ms at most
+      var go = false, once = function () { if (!go && !L.dead) { go = true; fn(); } };
+      load(i).then(once); setTimeout(once, 600);
+    }
+    tiles.forEach(function (t) { var i = +t.getAttribute('data-open'); t.addEventListener('pointerenter', function () { load(i); }, { once: true }); });
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 800); };
+    idle(function () { PROJECTS.forEach(function (p, i) { setTimeout(function () { if (!L.dead) load(i); }, i * 150); }); });
+
     function place(i) {                             // build this project's pictures in its arrangement
       var p = PROJECTS[i], n = Math.max(3, Math.min(6, p.n || 4)), lay = innerWidth <= 900 ? MOBILE : LAYOUTS[n];
       stage.innerHTML = '';
@@ -66,12 +85,14 @@
 
     function open(i, el) {
       if (busy) return; cur = i; from = el && el.classList.contains('yard-tile') ? el : tiles[i];
-      lb.hidden = false; fill(i); lock(true);
-      if (window.SJ.sound) window.SJ.sound.tick(true);
-      lb.querySelector('.lb-close').focus({ preventScroll: true });
-      if (!gs || reduced) return;
       busy = true;
-      gs.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power2.out', onComplete: function () { busy = false; } });
+      if (window.SJ.sound) window.SJ.sound.tick(true);
+      when(i, function () {
+        lb.hidden = false; fill(i); lock(true);
+        lb.querySelector('.lb-close').focus({ preventScroll: true });
+        if (!gs || reduced) { busy = false; return; }
+        gs.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .28, ease: 'power1.out', onComplete: function () { busy = false; } });
+      });
     }
     function close() {
       if (busy || cur < 0) return;
@@ -79,7 +100,7 @@
       function done() { lb.hidden = true; gs && gs.set(lb, { clearProps: 'opacity' }); lock(false); busy = false; cur = -1; if (byKey) home.focus({ preventScroll: true }); }
       if (!gs || reduced) { done(); return; }
       busy = true;
-      gs.to(lb, { opacity: 0, duration: .35, ease: 'power2.inOut', onComplete: done });
+      gs.to(lb, { opacity: 0, duration: .2, ease: 'power1.in', onComplete: done });
     }
     function step(d) {
       if (busy || cur < 0) return;
@@ -88,9 +109,11 @@
       if (!gs || reduced) { fill(n); return; }
       busy = true;
       var parts = [stage, foot, count];
-      gs.to(parts, { opacity: 0, duration: .25, ease: 'power2.in', onComplete: function () {
-        fill(n);
-        gs.to(parts, { opacity: 1, duration: .45, ease: 'power2.out', onComplete: function () { busy = false; } });
+      gs.to(parts, { opacity: 0, duration: .16, ease: 'power1.in', onComplete: function () {
+        when(n, function () {
+          fill(n);
+          gs.to(parts, { opacity: 1, duration: .26, ease: 'power1.out', onComplete: function () { busy = false; } });
+        });
       } });
     }
     document.querySelectorAll('[data-open]').forEach(function (el) {

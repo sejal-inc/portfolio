@@ -441,7 +441,7 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
 /* ---------------------------------------------------------------- Brands (after Huge) */
 /* full width, about the earlier size; each tile kept close to square (never
    wider than 1.2 : 1), so very wide screens get a little margin either side */
-.brand-tiles { --g: var(--s3); --h: min(62svh, 640px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--g); height: var(--h); width: min(100%, calc((var(--h) - var(--g) * 2) / 3 * 1.6 * 3 + var(--g) * 2)); margin-inline: auto; }
+.brand-tiles { --g: var(--s3); --h: min(56svh, 560px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--g); height: var(--h); width: min(100%, calc((var(--h) - var(--g)) / 2 * 1.7 * 3 + var(--g) * 2)); margin-inline: auto; }
 .brand-tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center; border-radius: var(--r-md); background: var(--cream); transition: background-color .45s var(--ease); }
 /* each logo sized by its visual area (set per logo as --w), so wordmarks and badges weigh the same */
 .brand-tile img { width: var(--w, 50%); height: auto; max-height: 60%; object-fit: contain; mix-blend-mode: multiply; transition: transform .6s var(--ease-out); }   /* multiply: a logo's white box melts into the tile */
@@ -583,6 +583,9 @@ body[data-page="home"] .page > :not(.rays):not(.hero):not(.intro) { position: re
 .p-mini b { display: block; }
 .p-mini span { display: block; color: var(--ink-soft); margin-top: var(--s2); }
 .p-end { text-align: center; justify-items: center; gap: var(--s5); }
+/* the last slide, leading on to the other case study, is ink: the story is over */
+.p-end--dark { background: var(--ink); color: var(--on-dark); border-right: 0; }
+.p-end--dark .label { color: var(--on-dark-soft); }
 .hs-progress { position: fixed; left: var(--gutter); right: var(--gutter); bottom: var(--s4); z-index: 40; height: 2px; background: var(--line); opacity: 0; transition: opacity .5s; }
 .hs-progress i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(var(--p, 0)); }
 
@@ -739,7 +742,7 @@ body[data-page="about"] .a2 { background: url(../img/about/shoot.jpg) center / c
 .lb[hidden] { display: none; }
 /* each project brings its own soft colour (--lbc, set from backyard.js); the page
    behind is blurred hard so the name always reads */
-.lb-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--lbc) 90%, transparent); -webkit-backdrop-filter: blur(48px) saturate(1.1); backdrop-filter: blur(48px) saturate(1.1); transition: background-color .7s var(--ease); }
+.lb-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--lbc) 94%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); transition: background-color .35s var(--ease); }
 .lb-stage { position: absolute; inset: 0; pointer-events: none; }
 .lb-f { position: absolute; margin: 0; border-radius: var(--r-sm); overflow: hidden; background: var(--cream); box-shadow: var(--sh-lift); pointer-events: auto;
   translate: calc(var(--px, 0) * var(--z, 1) * 1px) calc(var(--py, 0) * var(--z, 1) * 1px); transition: translate 1.2s var(--ease-out);
