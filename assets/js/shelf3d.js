@@ -37,7 +37,7 @@ const ITEMS = [
   { file: 'seadogs_compass', h: 104, face: 20, idle: 80, title: 'Direction', line: 'Strategy first, then the pretty part.' }
 ];
 
-const GAP = 18, SPEED = 34, LIFT = 6, FLOOR = 96;   // GAP: the same edge-to-edge distance between every pair · FLOOR: room under the shelf for the caption
+const GAP = 24, SPEED = 34, LIFT = 6, FLOOR = 96;   // GAP: the same edge-to-edge distance between every pair · FLOOR: room under the shelf for the caption
 
 export async function mount(root, base) {
   const canvas = root.querySelector('canvas'), cap = root.querySelector('.shelf-cap');
@@ -76,6 +76,7 @@ export async function mount(root, base) {
     lift.add(spin); scene.add(lift); it.lift = lift; it.spin = spin;
     if (d.book) {
       spin.add(book(d)); it.sx = d.W; it.sz = d.T; it.h = d.H; it.face = 0; it.idle = 90;
+      it.hull = [-d.W / 2, -d.T / 2, d.W / 2, -d.T / 2, d.W / 2, d.T / 2, -d.W / 2, d.T / 2];
     } else {
       const url = where[d.file] || (base + 'assets/models/' + d.file + '.glb');
       const g = (await loader.loadAsync(url)).scene;
@@ -97,6 +98,7 @@ export async function mount(root, base) {
       g.position.set(-c.x * s, -box.min.y * s, -c.z * s); g.scale.setScalar(s);
       spin.add(g);
       it.sx = size.x * s; it.sz = size.z * s; it.h = d.h; it.face = d.face; it.idle = d.idle;
+      it.hull = outline(g);
     }
     rest(it);
     return it;
@@ -104,7 +106,7 @@ export async function mount(root, base) {
 
   /* On very wide screens one pass of the row is shorter than the screen, so it
      would show its own end. Add a second pass (models are cloned, not reloaded). */
-  const pass = items.reduce((t, it) => t + Math.abs(it.sx * Math.cos(it.idle * D)) + Math.abs(it.sz * Math.sin(it.idle * D)) + GAP, 0);
+  const pass = items.reduce((t, it) => t + foot(it, it.idle) + GAP, 0);
   if (pass < root.clientWidth + 1300) {
     items.slice().forEach((src) => {
       const spin = new THREE.Group(), lift = new THREE.Group(); lift.add(spin); scene.add(lift);
@@ -114,7 +116,7 @@ export async function mount(root, base) {
   }
 
   /* ---- layout ---- */
-  let W = 0, H = 0, u = 1, offset = 0, speed = SPEED, hovered = null, last = performance.now(), anchor = null;
+  let camDist = Infinity, W = 0, H = 0, u = 1, offset = 0, speed = SPEED, hovered = null, last = performance.now(), anchor = null;
   const ease = (t) => t * t * (3 - 2 * t);
   function resize() {
     W = root.clientWidth; H = root.clientHeight;
@@ -125,7 +127,7 @@ export async function mount(root, base) {
     root.style.setProperty('--floor', FLOOR + 'px');
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(W, H, false);
     camera.aspect = W / H;
-    const dist = (H / 2) / Math.tan(camera.fov * D / 2), yc = H / 2 - FLOOR;
+    const dist = (H / 2) / Math.tan(camera.fov * D / 2), yc = H / 2 - FLOOR; camDist = dist;
     camera.position.set(0, yc + dist * Math.tan(5 * D), dist); camera.lookAt(0, yc, 0); camera.updateProjectionMatrix();
     floor.scale.set(W * 3, 2000, 1);
     key.position.set(-W * .25, 900, 700); key.target.position.set(0, 0, 0);
@@ -169,7 +171,8 @@ export async function mount(root, base) {
       it.open += (it.target - it.open) * k;
       const e = ease(it.open);
       it.yaw = it.idle + (it.face - it.idle) * e;
-      it.w = foot(it, it.yaw) * u;
+      const ex = extent(it, it.yaw, Math.max(-W / 2, Math.min(W / 2, it.px || 0)), camDist, u); it.ex0 = ex[0];   // as the lens sees it where it stood last frame
+      it.w = ex[1] - ex[0];
       it.slot = it.w + GAP * u + (it.room || 0) * u * e;
       L += it.slot;
     });
@@ -185,7 +188,8 @@ export async function mount(root, base) {
     items.forEach((it) => {
       const x = ((it.cum - offset) % L + L) % L + left;
       it.x0 = x + (it.slot - it.w) / 2;                      // where the object itself starts: centred in its room
-      it.lift.position.set(it.x0 + it.w / 2, LIFT * u * ease(it.open), 0);
+      it.px = it.x0 - it.ex0;
+      it.lift.position.set(it.px, LIFT * u * ease(it.open), 0);   // its visible left edge sits at x0
       it.lift.scale.setScalar(u);
       it.spin.rotation.y = it.yaw * D;
       it.spin.rotation.x = it.round ? .3 * ease(it.open) : 0;
@@ -224,7 +228,38 @@ export async function mount(root, base) {
 }
 
 /* A hardback: boards, spine and a page block, with printed type. */
-const foot = (it, yaw) => Math.abs(it.sx * Math.cos(yaw * D)) + Math.abs(it.sz * Math.sin(yaw * D));
+// The object's real outline seen from above (a convex hull of its vertices), so
+// its width at any turn is exact: glasses' arms, a cable, a dartboard's rim all count.
+function outline(g) {
+  g.updateMatrixWorld(true);
+  const pts = [], v = new THREE.Vector3();
+  g.traverse((o) => {
+    if (!o.isMesh || !o.visible) return;
+    const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 1500));
+    for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); pts.push([v.x, v.z]); }
+  });
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const p of pts) { while (lo.length > 1 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length > 1 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1)).flat();
+}
+// left and right edge of the object at a turn (three.js turns x towards -z... x' = x cos + z sin)
+// With the lens's perspective (X: where the object stands, dist: the camera's
+// distance; both in px, k: the object's scale): parts nearer the lens spread
+// outwards, so a deep object looks wider towards the sides of the screen.
+function extent(it, yaw, X = 0, dist = Infinity, k = 1) {
+  const c = Math.cos(yaw * D), sn = Math.sin(yaw * D), h = it.hull; let mn = Infinity, mx = -Infinity;
+  for (let i = 0; i < h.length; i += 2) {
+    const x = (h[i] * c + h[i + 1] * sn) * k, z = (-h[i] * sn + h[i + 1] * c) * k;
+    const sx = (X + x) * dist / (dist - z) - X;
+    const e = isFinite(sx) ? sx : x;
+    if (e < mn) mn = e; if (e > mx) mx = e;
+  }
+  return [mn, mx];
+}
+const foot = (it, yaw) => { const e = extent(it, yaw); return e[1] - e[0]; };
 // Every object turns on hover to face you: from a side view (76-120 degrees
 // away, always turning the same way) to its exact front, never its back.
 // Where the front is wider, the turn itself pushes the neighbours out; where the

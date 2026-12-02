@@ -131,7 +131,9 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   front, never its back; a round one, the bulb, also leans toward you. The room it
   takes is its true footprint at each moment of the turn, so as it widens both
   neighbours are pushed out; an object whose front is narrower than its side (camera,
-  duck, compass) also opens up room around itself, so every hover pushes. Nothing is scaled. Its caption sits
+  duck, compass) also opens up room around itself, so every hover pushes. Nothing is scaled.
+  Widths are each object's real outline (a hull of its geometry) as the lens sees it
+  where it stands, so at rest every gap is the same 24px, edge to edge. Its caption sits
   under the shelf line, below the object, so it never covers another object.
 - **Case study ending**: the last sideways slide is labelled "Next" with a "Read case
   study" button. It is ink (`.p-end--dark`, `data-dark`, light button) and the nav
@@ -215,10 +217,12 @@ Eight grayscale sunflower close-ups (`assets/img/macro/s0–s7.jpg`, 360 × 450,
 300 KB together), drawn from the plant's anatomy by `tools/sunflower.py`, not
 photographed: the seed head's florets on the golden-angle spiral (137.5°), a ray
 petal's parallel veins converging at its base, the leaf underside with its three
-main veins from the base, an engraved plate of that leaf base, the overlapping
+main veins from the base, the ripe striped seeds, the overlapping
 bracts behind the head, open disc florets (five lobes, anther tube, curled style
-arms), the hispid stem, and spiny pollen on a petal. Each is a surface seen at an
-angle in raking light, with shallow focus and film grain. Dark and light grounds
+arms), the hispid stem, and a drift of pollen. They are soft on purpose: mostly
+tone and pattern, very little relief, gently warped so nothing sits on a perfect
+grid, uneven blotches of tone, shallow focus, a little bloom, no pure blacks or
+whites, fine grain. Dark and light grounds
 alternate so every flick reads.
 
 ## Music
