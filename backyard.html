@@ -19,11 +19,7 @@
   <section class="wall" aria-label="Backyard" data-wall>
     <h1 class="sr-only">Backyard: things I’ve made</h1>
     <div class="wall-field"></div>
-    <div class="wall-foot" aria-live="polite">
-      <b class="wall-name">Backyard</b>
-      <span class="wall-meta">Things I’ve made, all in one place</span>
-      <span class="wall-yr"></span>
-    </div>
+    <p class="wall-line by-line" aria-live="polite"><span>Backyard</span><span class="by-dot" aria-hidden="true">•</span><span>Things I’ve made</span></p>
   </section>
 
   <section class="sec contact wrap" id="contact" aria-label="Contact">
@@ -36,17 +32,14 @@
   </section>
   <!-- Lightbox (after Clay Boan's Boanyard): the project's name, large and centred
        at the bottom; its pictures float above it on a soft colour of its own. -->
-  <div class="lb" role="dialog" aria-modal="true" aria-label="Project" hidden>
+  <div class="lb" role="dialog" aria-modal="true" aria-label="Picture" hidden>
     <div class="lb-bg" data-close></div>
-    <div class="lb-stage"></div>
-    <div class="lb-foot">
-      <h2 class="lb-title"></h2>
-      <p class="lb-role"></p>
-    </div>
+    <figure class="lb-img"><img alt=""></figure>
+    <p class="lb-line by-line"></p>
     <span class="lb-count label"></span>
     <div class="lb-ctrl">
-      <button class="icon-btn" type="button" data-prev aria-label="Previous project">←</button>
-      <button class="icon-btn" type="button" data-next aria-label="Next project">→</button>
+      <button class="icon-btn" type="button" data-prev aria-label="Previous picture">←</button>
+      <button class="icon-btn" type="button" data-next aria-label="Next picture">→</button>
     </div>
     <button class="pill lb-close" type="button" data-close>Close</button>
   </div>

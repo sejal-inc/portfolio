@@ -17,17 +17,17 @@ const D = Math.PI / 180;
 /* h: height in px · face: yaw that faces you · idle: yaw while waiting
    hide: parts of the model to leave out */
 const ITEMS = [
-  { book: 'Brand strategy', line: 'Positioning and messaging people can repeat.', c: '#121011', ink: '#F7F5F0', T: 42, W: 176, H: 250 },
+  { book: 'Brand strategy', line: 'Positioning and messaging people can repeat.', c: '#121011', ink: '#FBF7EC', T: 42, W: 176, H: 250 },
   { file: 'Camera_01', h: 118, face: 0, idle: 62, hide: ['Camera_01_strap'], title: 'Campaigns and ads', line: 'Shoots and ads that make people stop.' },
-  { file: 'modified_thermos', h: 210, face: 0, idle: 80, title: 'Second coffee', line: 'Refreshing ideas, every time.' },
-  { book: 'Design systems', line: 'One kit for every channel, so nothing drifts.', c: '#EFECE5', ink: '#121011', T: 36, W: 170, H: 236 },
+  { cup: true, h: 112, face: 0, title: 'Second coffee', line: 'Refreshing ideas, every time.' },
+  { book: 'Design systems', line: 'One kit for every channel, so nothing drifts.', c: '#F4EEDC', ink: '#121011', T: 36, W: 170, H: 236 },
   { file: 'magnifying_glass_01', h: 230, face: 0, idle: 72, title: 'Search and AI visibility', line: 'Pages that rank on Google and show up in AI answers.' },
   { file: 'dartboard', h: 196, face: 0, idle: 74, title: 'Positioning', line: 'One brand, one clear target.' },
   { book: 'Content design', line: 'Words and layouts that do the explaining.', c: '#FF0592', ink: '#121011', T: 34, W: 168, H: 262 },
   { file: 'measuring_tape_01', h: 92, face: 90, idle: 30, title: 'Measurement', line: 'Every launch gets a number.' },
   { file: 'Megaphone_01', h: 150, face: 75, idle: 0, title: 'Launches', line: 'Making noise on day one.' },
   { file: 'desk_lamp_arm_01', h: 260, face: 90, idle: 35, title: 'Craft', line: 'The last ten percent is where it shows.' },
-  { book: 'Brand identity', line: 'Logos, type and colour that hold together.', c: '#2E4A3C', ink: '#F7F5F0', T: 40, W: 180, H: 244 },
+  { book: 'Brand identity', line: 'Logos, type and colour that hold together.', c: '#2E4A3C', ink: '#FBF7EC', T: 40, W: 180, H: 244 },
   { file: 'vintage_video_camera', h: 190, face: 25, idle: 90, title: 'Social and video', line: 'Reels and films with a point.' },
   { file: 'rubber_duck_toy', h: 118, face: 0, idle: 70, title: 'Thinking out loud', line: 'Every idea gets talked through first.' },
   { file: 'portable_cassette_player', h: 140, face: 0, idle: 70, hide: ['portable_cassette_player_casette'], title: 'Good music', line: 'A soundtrack for every brief.' },
@@ -77,6 +77,9 @@ export async function mount(root, base) {
     if (d.book) {
       spin.add(book(d)); it.sx = d.W; it.sz = d.T; it.h = d.H; it.face = 0; it.idle = 90;
       it.hull = [-d.W / 2, -d.T / 2, d.W / 2, -d.T / 2, d.W / 2, d.T / 2, -d.W / 2, d.T / 2];
+    } else if (d.cup) {
+      const g = cup(d.h); spin.add(g);
+      it.sx = 150; it.sz = 150; it.h = d.h; it.face = d.face; it.hull = outline(g);
     } else {
       const url = where[d.file] || (base + 'assets/models/' + d.file + '.glb');
       const g = (await loader.loadAsync(url)).scene;
@@ -193,6 +196,13 @@ export async function mount(root, base) {
       it.lift.scale.setScalar(u);
       it.spin.rotation.y = it.yaw * D;
       it.spin.rotation.x = it.round ? .3 * ease(it.open) : 0;
+      if (it.d.cup) it.spin.traverse((o) => {            // the steam rises and sways
+        if (o.name !== 'steam') return;
+        const k = o.userData.k, t = now / 1000 + k * 1.7;
+        o.position.y = o.userData.y + ((t * 9) % 18);
+        o.rotation.y = Math.sin(t * .8 + k) * .5;
+        o.material.opacity = .32 * Math.sin(Math.PI * (((t * 9) % 18) / 18));
+      });
     });
     // caption
     if (hovered && hovered.open > .5 && !hovered.d.book) {
@@ -224,7 +234,7 @@ export async function mount(root, base) {
   }
   root.classList.add('is-ready');
   frame(performance.now());
-  return { items, destroy, pick: () => hovered, hover: (i) => { hovered = i == null ? null : items[i]; touchPick = true; } };
+  return { items, destroy, pick: () => hovered, hover: (i) => { hovered = i == null ? null : items[i]; touchPick = true; }, shift: (dx) => { offset += dx; } };
 }
 
 /* A hardback: boards, spine and a page block, with printed type. */
@@ -233,8 +243,8 @@ export async function mount(root, base) {
 function outline(g) {
   g.updateMatrixWorld(true);
   const pts = [], v = new THREE.Vector3();
-  g.traverse((o) => {
-    if (!o.isMesh || !o.visible) return;
+  g.traverseVisible((o) => {                 // hidden parts (a camera's strap) take no room
+    if (!o.isMesh || o.userData.noRoom) return;
     const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 1500));
     for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); pts.push([v.x, v.z]); }
   });
@@ -267,13 +277,42 @@ const foot = (it, yaw) => { const e = extent(it, yaw); return e[1] - e[0]; };
 // around itself (it.room), so every object pushes its neighbours aside.
 function rest(it) {
   const front = it.face;
-  let idle = front + 90, min = Infinity;
-  for (let d = 76; d <= 120; d += 2) { const f = foot(it, front + d); if (f < min - .5) { min = f; idle = front + d; } }
+  // at rest: a three-quarter view (50-70 degrees off), so the front still shows;
+  // books stand spine out
+  let idle = front + 60, min = Infinity;
+  if (it.d.book) idle = front + 90;
+  else for (let d = 50; d <= 70; d += 2) for (const sg of [1, -1]) { const f = foot(it, front + sg * d); if (f < min - .5) { min = f; idle = front + sg * d; } }
   let max = 0, lo = Infinity;
   for (let a = 0; a < 180; a += 2) { const f = foot(it, a); max = Math.max(max, f); lo = Math.min(lo, f); }
   it.round = max / lo < 1.15;                                              // round things also lean toward you
   it.idle = idle;
   it.room = Math.max(0, foot(it, idle) * 1.35 - foot(it, front));          // extra room at the front, if the turn alone gives too little
+}
+
+// A hot cup of coffee on its saucer, made here rather than loaded: a ceramic cup
+// (turned profile), a handle, the coffee, and three soft wisps of steam.
+function cup(h) {
+  const g = new THREE.Group(), k = h / 112;
+  const ceramic = new THREE.MeshStandardMaterial({ color: 0xF6F1E6, roughness: .32, metalness: 0 });
+  const V = (pts) => pts.map(([x, y]) => new THREE.Vector2(x * k, y * k));
+  const saucer = new THREE.Mesh(new THREE.LatheGeometry(V([[0, 0], [52, 0], [64, 4], [74, 9], [75, 10.5], [70, 10], [56, 6], [36, 4.5], [0, 4.5]]), 64), ceramic);
+  const body = new THREE.Mesh(new THREE.LatheGeometry(V([[0, 5], [26, 5], [29, 7], [31, 12], [37, 40], [42, 66], [43.5, 74], [42, 75], [40, 73], [35, 44], [29, 16], [0, 14]]), 64), ceramic);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(15 * k, 4.6 * k, 16, 40, Math.PI * 1.25), ceramic);
+  handle.position.set(44 * k, 44 * k, 0); handle.rotation.z = -Math.PI * .62;
+  const coffee = new THREE.Mesh(new THREE.CircleGeometry(39.6 * k, 48), new THREE.MeshStandardMaterial({ color: 0x3A2316, roughness: .15 }));
+  coffee.rotation.x = -Math.PI / 2; coffee.position.y = 66 * k;
+  const crema = new THREE.Mesh(new THREE.RingGeometry(33 * k, 39.6 * k, 48), new THREE.MeshStandardMaterial({ color: 0x8A5A36, roughness: .4 }));
+  crema.rotation.x = -Math.PI / 2; crema.position.y = 66.2 * k;
+  [saucer, body, handle].forEach((m) => { m.castShadow = true; m.receiveShadow = true; });
+  g.add(saucer, body, handle, coffee, crema);
+  for (let i = 0; i < 3; i++) {
+    const pts = []; for (let j = 0; j <= 12; j++) { const t = j / 12; pts.push(new THREE.Vector3(Math.sin(t * 5 + i * 2) * 7 * k + (i - 1) * 12 * k, t * 60 * k, Math.cos(t * 4 + i) * 4 * k)); }
+    const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 2.2 * k, 8, false),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .25, depthWrite: false }));
+    w.name = 'steam'; w.userData = { k: i, y: 72 * k, noRoom: true }; w.position.y = 72 * k; w.castShadow = false;
+    g.add(w);
+  }
+  return g;
 }
 
 function book(d) {

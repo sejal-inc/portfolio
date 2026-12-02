@@ -38,9 +38,9 @@ five pair a sans with a serif or italic accent.
 
 ## 3. Tokens
 
-**Colour**: (soft by design: no pure black, no hard edges; dark areas are inset with rounded corners) `--paper` #FFF page · `--cream` #F7F5F0 surfaces (cards, tiles; after
-Huge's #FAF8F4 and Collins' #F8F8F7) · `--cream-2` #EFECE5 hover · `--ink` #1D1B1C ·
-`--ink-soft` #6E6764 secondary text · `--on-dark` #F7F5F0 text on ink · `--pink` #FF0592
+**Colour**: (soft by design: no pure black, no hard edges; dark areas are inset with rounded corners) `--paper` #FFF page · `--cream` #FBF7EC surfaces (cards, tiles; after
+Huge's #FAF8F4 and Collins' #F8F8F7) · `--cream-2` #F4EEDC hover · `--ink` #1D1B1C ·
+`--ink-soft` #6E6764 secondary text · `--on-dark` #FBF7EC text on ink · `--pink` #FF0592
 accent only.
 
 **Type** (fluid; value at 1440px in brackets)
@@ -174,14 +174,14 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
   and split into words (up to 440px) and chart (`.p-split`). Statement, quote, opening
   and closing panels stay centred.
 - **Backyard**: one wall (after Simon Wheatley): every picture of every project,
-  mixed and scattered small on white, at varied sizes and shapes, never touching.
-  The field is larger than the screen and drifts towards wherever the pointer is
-  (phones: drag, and it wanders slowly by itself); pictures sit at slightly
-  different depths, so they slide past each other a little. Hover a picture: its
-  project's pictures stay, the rest step back to grey, and the project's name,
-  studio and role, and year show along the bottom of the screen. Click: the
-  project opens in the lightbox (after Clay Boan's Boanyard), on a soft colour per
-  brand (`TINT` in backyard.js). Pictures preload while the page is idle.
+  mixed and scattered small on white, never touching. The field is larger than the
+  screen and drifts towards the pointer (phones: drag, and it wanders by itself).
+  Hover a picture: its project's pictures stay, the rest step back to grey, and one
+  line along the bottom says what it was: role • brand • year, with the brand's logo
+  where we have one (G20, MAHE, Ledure). Click: that one picture opens large on
+  white, with the same line under it; arrows, keys, the wheel or a swipe go through
+  every picture, project by project. The B2B report shows as "Annual benchmark
+  report", so the case study stays anonymous.
 - **Selected work → Backyard**: no second button. A full-screen band with a
   section title and a drifting row of Backyard pictures is itself the link (the
   cursor says "Explore"), so Say hi is the only button on screen.
