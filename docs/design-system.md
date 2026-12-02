@@ -173,14 +173,15 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 - **Case study panels**: text panels share one top line; chart panels are 80% wide
   and split into words (up to 440px) and chart (`.p-split`). Statement, quote, opening
   and closing panels stay centred.
-- **Backyard**: an even four-column grid of tiles with a little play in size and
-  height. A tile opens a full-screen lightbox after Clay Boan's Boanyard: the name
-  centred at the bottom in Focus · Title, 3 to 6 pictures scattered around it in an
-  arrangement made for that number, floating gently, the
-  page behind blurred under a soft colour per brand (`TINT` in backyard.js; use
-  cream-2 for neutral). Opening, closing and stepping are quick plain fades (0.28s
-  in, 0.2s out), and only once that project's pictures are loaded: all of them
-  preload while the page is idle, a project first when the pointer reaches its tile.
+- **Backyard**: one wall (after Simon Wheatley): every picture of every project,
+  mixed and scattered small on white, at varied sizes and shapes, never touching.
+  The field is larger than the screen and drifts towards wherever the pointer is
+  (phones: drag, and it wanders slowly by itself); pictures sit at slightly
+  different depths, so they slide past each other a little. Hover a picture: its
+  project's pictures stay, the rest step back to grey, and the project's name,
+  studio and role, and year show along the bottom of the screen. Click: the
+  project opens in the lightbox (after Clay Boan's Boanyard), on a soft colour per
+  brand (`TINT` in backyard.js). Pictures preload while the page is idle.
 - **Selected work → Backyard**: no second button. A full-screen band with a
   section title and a drifting row of Backyard pictures is itself the link (the
   cursor says "Explore"), so Say hi is the only button on screen.
@@ -191,7 +192,7 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 - **Placeholder images**: product renders from Poly Haven models and textures and
   public-domain photos (CC0), in assets/img and assets/video, until real ones arrive.
 - **Cursor labels**: short and plain, a word or two: Dive in (case studies), More
-  (Backyard tiles), Explore (the Backyard band), Soon (not out yet), Drag (the
+  (Backyard pictures), Explore (the Backyard band), Soon (not out yet), Drag (the
   results row), Hover on an object (the shelf).
 - **Cursor**: a 10px ring with a 1px line. It is ink over light surfaces and cream
   over dark ones (anything marked `data-dark`, the footer, the loader, the hero
@@ -216,12 +217,11 @@ page sheet and snap · power3.out for case panel contents. Durations: hover
 
 ## Loader textures
 
-Eight soft grayscale patterns (`assets/img/macro/p0–p7.jpg`, 360 × 450), made by
-`tools/patterns.py`: plain textures and simple patterns layered over each other.
-Two ring sets in moiré, crossed fine lines, a halftone fading under a second
-screen, plaster, contour lines, overlapping discs of fine lines, woven linen, and
-soft stripes. Low contrast (nothing below 20% or above 84%), softly blurred, fine
-grain, line spacing wide enough not to shimmer at the loader's small size.
+Eight close-up material photos chosen by Sejal (`assets/img/macro/t0–t7.jpg`,
+360 × 450, grayscale): burl wood, layered plaster, water ripples, a backlit kiwi
+slice, boucle wool, foam bubbles, honeycomb, and hand-carved wood. Cropped to 4:5,
+turned grayscale, tones held between about 5% and 93% so nothing is pure black or
+white. Dark and light grounds alternate in the loader so every flick reads.
 
 ## Music
 

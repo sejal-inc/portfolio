@@ -31,12 +31,101 @@
   };
   var MOBILE = [{ x: 4, y: 9, w: [44, 99], r: '4/5', z: 10 }, { x: 54, y: 13, w: [40, 99], r: '1/1', z: 18 }, { x: 8, y: 38, w: [34, 99], r: '1/1', z: 24 }, { x: 48, y: 36, w: [46, 99], r: '4/3', z: 14 }, { x: 58, y: 56, w: [34, 99], r: '1/1', z: 20 }, { x: 6, y: 58, w: [38, 99], r: '4/3', z: 16 }];
 
+  var meta = function (p) { return [p.studio, p.role].filter(function (x) { return x && !/tbc/.test(x); }); };
+
+  /* The wall: every picture of every project, scattered at different sizes on a
+     field larger than the screen. The field drifts towards wherever the pointer
+     is (on touch: drag, and it drifts slowly by itself). Pictures sit at slightly
+     different depths, so they slide past each other a little. */
+  function wall(L) {
+    var sec = document.querySelector('[data-wall]'); if (!sec) return [];
+    var field = sec.querySelector('.wall-field'), nm = sec.querySelector('.wall-name'), mt = sec.querySelector('.wall-meta'), yr = sec.querySelector('.wall-yr');
+    var dflt = [nm.textContent, mt.textContent, ''];
+    var rnd = (function (a) { return function () { a = (a * 16807) % 2147483647; return (a - 1) / 2147483646; }; })(20261202);
+    var SHAPES = [1, .8, 1.33, .75, 1];
+    var all = [];
+    PROJECTS.forEach(function (p, i) { for (var k = 0; k < p.n; k++) all.push({ i: i, k: k }); });
+    // shuffle, so projects are mixed across the wall
+    for (var a = all.length - 1; a > 0; a--) { var b = Math.floor(rnd() * (a + 1)), t = all[a]; all[a] = all[b]; all[b] = t; }
+    var figs = all.map(function (it, n) {
+      var p = PROJECTS[it.i], f = document.createElement('button'), im = document.createElement('img');
+      f.type = 'button'; f.className = 'wall-f'; f.setAttribute('data-open', it.i);
+      f.setAttribute('data-cursor', 'work'); f.setAttribute('data-cursor-text', 'More');
+      f.setAttribute('aria-label', 'Open ' + p.t);
+      im.src = IMG(p.k, it.k); im.alt = ''; im.loading = n < 18 ? 'eager' : 'lazy'; im.decoding = 'async';
+      f.appendChild(im); field.appendChild(f);
+      return { el: f, i: it.i, shape: it.k === 0 ? .8 : SHAPES[Math.floor(rnd() * SHAPES.length)], s: .55 + rnd() * .75, d: .82 + rnd() * .36 };
+    });
+    var FW = 0, FH = 0, vw = 0, vh = 0;
+    function layout() {                     // scatter without overlaps, sparse like a pinboard
+      vw = sec.clientWidth; vh = sec.clientHeight;
+      var small = vw < 700, k = small ? Math.min(vw / 390, 1) * .95 : Math.min(Math.max(Math.min(vw / 1440, vh / 900), .6), 1.3);
+      FW = Math.max(vw * (small ? 2.4 : 1.75), 900); FH = vh * (small ? 1.7 : 1.6);
+      var placed = [], pad = (small ? 14 : 26) * k;
+      figs.forEach(function (g) {
+        var area = 150 * 150 * k * k * g.s * g.s * (small ? .9 : 1);
+        var w = Math.sqrt(area * g.shape), h = w / g.shape, x = 0, y = 0;
+        for (var tries = 0; tries < 400; tries++) {
+          x = pad + rnd() * (FW - w - pad * 2); y = pad + rnd() * (FH - h - pad * 2);
+          var hit = false;
+          for (var j = 0; j < placed.length; j++) { var q = placed[j]; if (x < q.x + q.w + pad && x + w + pad > q.x && y < q.y + q.h + pad && y + h + pad > q.y) { hit = true; break; } }
+          if (!hit) break;
+          if (tries === 399) { w *= .8; h *= .8; tries = 300; }
+        }
+        placed.push({ x: x, y: y, w: w, h: h }); g.x = x; g.y = y; g.w = w; g.h = h;
+        var st = g.el.style; st.width = w.toFixed(1) + 'px'; st.height = h.toFixed(1) + 'px'; st.left = x.toFixed(1) + 'px'; st.top = y.toFixed(1) + 'px';
+      });
+    }
+    layout();
+    // the pan: eased towards a target set by the pointer, or by dragging
+    var tx = .5, ty = .5, cx = .5, cy = .5, drag = null, touch = matchMedia('(hover: none)').matches, reduced = window.SJ.reduced, raf = 0, t0 = performance.now();
+    L.on(sec, 'pointermove', function (e) {
+      if (e.pointerType === 'mouse') { var r = sec.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; }
+      else if (drag) { tx = drag.tx - (e.clientX - drag.x) / (FW - vw); ty = drag.ty - (e.clientY - drag.y) / (FH - vh) * .5; tx = Math.min(1, Math.max(0, tx)); ty = Math.min(1, Math.max(0, ty)); }
+    });
+    L.on(sec, 'pointerdown', function (e) { if (e.pointerType !== 'mouse') drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty }; });
+    L.on(window, 'pointerup', function () { drag = null; });
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      if (touch && !drag && !reduced) { tx = .5 + .42 * Math.sin((now - t0) / 14000); ty = .5 + .3 * Math.sin((now - t0) / 19000); }   // a slow wander on phones
+      var e = reduced ? 1 : .055;
+      cx += (tx - cx) * e; cy += (ty - cy) * e;
+      var ox = -(FW - vw) * cx, oy = -(FH - vh) * cy;
+      for (var n = 0; n < figs.length; n++) {
+        var g = figs[n], px = ox * g.d + (vw - FW) * .5 * (1 - g.d), py = oy * g.d + (vh - FH) * .5 * (1 - g.d);
+        g.el.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)';
+      }
+    }
+    raf = requestAnimationFrame(frame);
+    L.add(function () { cancelAnimationFrame(raf); });
+    L.on(window, 'resize', function () { layout(); });
+    // hover: that project's pictures stay, the rest step back; its details below
+    function show(g) {
+      if (!g) { sec.classList.remove('has-on'); figs.forEach(function (o) { o.el.classList.remove('is-kin', 'is-on'); }); nm.textContent = dflt[0]; mt.textContent = dflt[1]; yr.textContent = ''; return; }
+      var p = PROJECTS[g.i];
+      sec.classList.add('has-on');
+      figs.forEach(function (o) { o.el.classList.toggle('is-kin', o.i === g.i); o.el.classList.toggle('is-on', o === g); });
+      nm.textContent = p.t; mt.textContent = meta(p).join(' · '); yr.textContent = p.yr === 'tbc' ? '' : p.yr;
+    }
+    figs.forEach(function (g) {
+      g.el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(g); });
+      g.el.addEventListener('focus', function () { show(g); });
+      g.el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(null); });
+      g.el.addEventListener('blur', function () { show(null); });
+    });
+    // arrive: the pictures fade in, scattered in time
+    figs.forEach(function (g) { g.el.style.setProperty('--in', (rnd() * .9).toFixed(2) + 's'); });
+    requestAnimationFrame(function () { sec.classList.add('is-in'); });
+    setTimeout(function () { sec.classList.add('is-ready'); }, 1700);      // after the entrance, hover changes are immediate
+    return figs.map(function (g) { return g.el; });
+  }
+
   function setup(L) {
     var lb = document.querySelector('.lb'); if (!lb) return;
     document.body.appendChild(lb);                 // above the nav, outside the page's layers
     L.add(function () { lb.remove(); document.body.style.overflow = ''; });
     var stage = lb.querySelector('.lb-stage'), foot = lb.querySelector('.lb-foot'), title = lb.querySelector('.lb-title'), role = lb.querySelector('.lb-role'), count = lb.querySelector('.lb-count');
-    var tiles = [].slice.call(document.querySelectorAll('.yard-tile'));
+    var tiles = wall(L);                           // the wall's pictures (each with data-open)
     var cur = -1, from = null, busy = false, byKey = false, gs = window.gsap, reduced = window.SJ.reduced;
 
     // pictures load ahead of time (all of them, once the page is idle; a project
@@ -53,7 +142,7 @@
       var go = false, once = function () { if (!go && !L.dead) { go = true; fn(); } };
       load(i).then(once); setTimeout(once, 600);
     }
-    tiles.forEach(function (t) { var i = +t.getAttribute('data-open'); t.addEventListener('pointerenter', function () { load(i); }, { once: true }); });
+    tiles.forEach(function (t) { var i = +t.getAttribute('data-open'); t.addEventListener('pointerenter', function () { load(i); }); });
     var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 800); };
     idle(function () { PROJECTS.forEach(function (p, i) { setTimeout(function () { if (!L.dead) load(i); }, i * 150); }); });
 
@@ -76,7 +165,7 @@
     }
     function fill(i) {
       var p = PROJECTS[i];
-      title.textContent = p.t; role.textContent = p.studio + ' · ' + p.role + ' · ' + p.yr;
+      title.textContent = p.t; role.textContent = meta(p).concat(p.yr === 'tbc' ? [] : [p.yr]).join(' · ');
       count.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + PROJECTS.length).slice(-2);
       lb.style.setProperty('--lbc', TINT[p.k] || '#EFECE5');
       place(i); fit();
@@ -84,7 +173,7 @@
     function lock(on) { document.body.style.overflow = on ? 'hidden' : ''; if (window.SJ.lenis) window.SJ.lenis[on ? 'stop' : 'start'](); }
 
     function open(i, el) {
-      if (busy) return; cur = i; from = el && el.classList.contains('yard-tile') ? el : tiles[i];
+      if (busy) return; cur = i; from = el || null;
       busy = true;
       if (window.SJ.sound) window.SJ.sound.tick(true);
       when(i, function () {
@@ -96,8 +185,8 @@
     }
     function close() {
       if (busy || cur < 0) return;
-      var home = tiles[cur] || from;
-      function done() { lb.hidden = true; gs && gs.set(lb, { clearProps: 'opacity' }); lock(false); busy = false; cur = -1; if (byKey) home.focus({ preventScroll: true }); }
+      var home = from;
+      function done() { lb.hidden = true; gs && gs.set(lb, { clearProps: 'opacity' }); lock(false); busy = false; cur = -1; if (byKey && home) home.focus({ preventScroll: true }); }
       if (!gs || reduced) { done(); return; }
       busy = true;
       gs.to(lb, { opacity: 0, duration: .2, ease: 'power1.in', onComplete: done });
